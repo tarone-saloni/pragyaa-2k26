@@ -10,11 +10,14 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; background: var(--black); color: var(--chrome); font-family: var(--body); font-size: 18px; }
-body {
+html, body { background: transparent; }
+html {
+  /* starfield (public/stars.png), same as the other pages; on <html> so it fills the whole window */
   background:
     radial-gradient(1200px 600px at 80% -10%, rgba(0, 255, 136, 0.07), transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, rgba(255, 42, 81, 0.06), transparent 60%),
-    var(--black);
+    linear-gradient(180deg, rgba(2, 5, 4, .25), rgba(2, 5, 4, .55)),
+    url('/stars.png') center / cover no-repeat fixed,
+    #020504;
 }
 a { color: var(--emerald); }
 code { font-family: var(--mono); color: var(--white); }

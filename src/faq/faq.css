@@ -215,6 +215,7 @@
 }
 
 @media (max-width: 640px) {
+  .fq-link { padding: 10px 0; margin-top: 0; }
   .fq-title-row {
     flex-direction: column;
   }

@@ -326,6 +326,16 @@
   }
 }
 
+/* one member: no neighbours to leave room for */
+.tc-carousel.tc-carousel--single { height: calc(var(--tc-card-h) + 24px); }
+
+/* small phones: tabs two-up, tighter stack */
+@media (max-width: 420px) {
+  .tc-page { --tc-card-w: 84vw; }
+  .tc-tabs { gap: 8px; }
+  .tc-tab { padding: 0 12px; font-size: 10.5px; letter-spacing: .08em; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tc-card,
   .tc-member,

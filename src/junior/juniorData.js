@@ -9,10 +9,17 @@ export const TYPED_LINES = [
   'For school students across India',
 ];
 
-// Photo strip. Put images in public/junior/ and list them here, e.g.
-//   { src: '/junior/expo-2025-1.jpg', alt: 'Students presenting a model' }
+// Photo strip. Put images in public/juniorScientist/ and list them here, e.g.
+//   { src: '/juniorScientist/expo-2025-1.jpg', alt: 'Students presenting a model' }
 // While this list is empty, styled placeholder frames are shown.
-export const PHOTOS = [];
+export const PHOTOS = [
+  { src: '/juniorScientist/Junior_Scientist_1.jpeg', alt: 'Junior Scientist at PRAGYAA, photo 1' },
+  { src: '/juniorScientist/Junior_Scientist_2.jpeg', alt: 'Junior Scientist at PRAGYAA, photo 2' },
+  { src: '/juniorScientist/Junior_Scientist_3.jpeg', alt: 'Junior Scientist at PRAGYAA, photo 3' },
+  { src: '/juniorScientist/Junior_Scientist_4.jpeg', alt: 'Junior Scientist at PRAGYAA, photo 4' },
+  { src: '/juniorScientist/Junior_Scientist_5.jpeg', alt: 'Junior Scientist at PRAGYAA, photo 5' },
+  { src: '/juniorScientist/Junior_Scientist_6.jpeg', alt: 'Junior Scientist at PRAGYAA, photo 6' },
+];
 
 // Events (from the Junior Scientist section of the site)
 export const EVENTS = [

@@ -190,15 +190,17 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 1px solid rgba(0, 255, 136, 0.35);
-  border-radius: 10px;
-  background: rgba(0, 255, 136, 0.06);
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 35%, rgba(0, 255, 136, 0.16), rgba(0, 255, 136, 0.04) 70%);
+  box-shadow: inset 0 0 10px rgba(0, 255, 136, 0.08);
 }
 .ev-card-icon svg {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 0 4px rgba(0, 255, 136, 0.45));
   fill: none;
   stroke: var(--ev-neon);
   stroke-width: 2;
@@ -209,7 +211,18 @@
   margin: 0;
   font: 700 16px/1.3 'Orbitron', sans-serif;
   letter-spacing: 0.04em;
-  color: #fff;
+  color: #e3e9ee;
+}
+/* brushed-silver metallic, bright enough for small text */
+.ev-card-title,
+.ev-card-title .enc-host--title .enc-rev {
+  background: linear-gradient(180deg, #ffffff 0%, #eef3f6 30%, #b4c0ca 52%, #8b98a4 60%, #d9e1e7 82%, #ffffff 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.ev-card-title .enc-host--title {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8));
 }
 .ev-card-tagline {
   margin: 4px 0 0;
@@ -307,13 +320,13 @@
   min-height: 44px;
   padding: 0 28px;
   border-radius: 999px;
-  background: var(--ev-neon);
-  color: #021a0e;
+  background: #ffffff;
+  color: #04110b;
   font: 700 13px/1 'JetBrains Mono', monospace;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   text-decoration: none;
-  box-shadow: 0 0 16px rgba(0, 255, 136, 0.3);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.22);
   transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
 }
 .ev-register svg {
@@ -327,8 +340,9 @@
 }
 .ev-register:hover,
 .ev-register:focus-visible {
-  background: #ffffff;
-  box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+  background: var(--ev-neon);
+  color: #021a0e;
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
   outline: none;
 }
 .ev-register:active {
@@ -337,9 +351,28 @@
 
 @media (max-width: 640px) {
   .ev-toolbar {
+    /* on phones a sticky bar this tall would hide a quarter of the screen */
+    position: static;
     flex-direction: column;
     align-items: stretch;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 0;
+    background: none;
   }
+  /* category tabs: one row that scrolls sideways */
+  .ev-jump {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -16px;
+    padding: 2px 16px;
+    scrollbar-width: none;
+  }
+  .ev-jump::-webkit-scrollbar { display: none; }
+  .ev-jump a { flex: none; min-height: 44px; }
+  .ev-search input { min-height: 44px; }
+  /* phone numbers: bigger tap area without changing the layout */
+  .ev-contacts a { display: inline-block; padding: 8px 0 8px 12px; margin: -8px 0; }
   .ev-search {
     /* stacked toolbar: the 260px flex-basis would otherwise become its height */
     flex: none;

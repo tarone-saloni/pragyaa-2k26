@@ -20,17 +20,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 body::before {
-  /* green glows + faint dot grid */
+  /* starfield (public/stars.png), same as the other pages */
   content: "";
   position: fixed;
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(ellipse 60% 45% at 50% 30%, rgba(0, 255, 136, .11), transparent 70%),
-    radial-gradient(ellipse 40% 40% at 85% 15%, rgba(46, 230, 201, .07), transparent 70%),
-    radial-gradient(ellipse 40% 40% at 10% 80%, rgba(57, 208, 255, .05), transparent 70%),
-    radial-gradient(circle, rgba(138, 153, 168, .13) 1px, transparent 1.4px) 0 0 / 26px 26px,
-    #050607;
+    radial-gradient(ellipse 60% 45% at 50% 30%, rgba(0, 255, 136, .08), transparent 70%),
+    linear-gradient(180deg, rgba(2, 5, 4, .15), rgba(2, 5, 4, .45)),
+    url('/stars.png') center / cover no-repeat,
+    #020504;
 }
 ::selection { background: var(--neon); color: #000; }
 .sr-only {
@@ -303,7 +302,6 @@ body::before {
   justify-content: center;
   gap: 14px;
   background:
-    radial-gradient(circle, rgba(0, 255, 136, .14) 1px, transparent 1.4px) 0 0 / 16px 16px,
     radial-gradient(ellipse at 50% 40%, rgba(0, 255, 136, .14), transparent 70%),
     linear-gradient(180deg, #101519, #07090b);
   color: rgba(0, 255, 136, .7);
@@ -421,6 +419,19 @@ body::before {
   .dd-flask { top: 55%; right: 4%; }
   .dd-bulb { top: 24%; left: 3%; width: 34px; }
   .js-photo { width: 66vw; }
+}
+@media (max-width: 420px) {
+  .js-topbar { grid-template-columns: 44px 1fr 44px; gap: 8px; padding-top: 16px; }
+  .js-back { justify-content: center; width: 44px; min-height: 44px; padding: 0; gap: 0; font-size: 0; letter-spacing: 0; }
+  .js-back svg { width: 18px; height: 18px; }
+  .js-logo { justify-self: center; }
+  .js-index-btn { justify-content: center; width: 44px; padding: 0; gap: 0; font-size: 0; letter-spacing: 0; }
+  .js-word--top { font-size: 18vw; }
+  .js-word--bottom { font-size: 14vw; }
+  .js-typed { font-size: 18px; }
+  .js-photo { width: 74vw; }
+  .js-event { padding: 20px 18px; }
+  .js-index-panel { padding: 80px 24px 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dd, .js-letter, .js-strip-track, .js-caret { animation: none; }

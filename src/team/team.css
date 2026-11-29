@@ -9,23 +9,25 @@
 html, body { margin: 0; padding: 0; }
 body {
   min-height: 100vh;
-  background: #050607;
+  background: #020504;
   color: #fff;
   font-family: 'JetBrains Mono', monospace;
   -webkit-font-smoothing: antialiased;
 }
 body::before {
-  /* the site's cathedral artwork, heavily darkened */
+  /* starfield (public/stars.png), used by every page except the homepage */
   content: "";
   position: fixed;
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0, 255, 136, .08), transparent 60%),
-    linear-gradient(180deg, rgba(5, 6, 7, .82), rgba(5, 6, 7, .96) 45%, #050607),
-    url('/doom/doom-hand-v2.jpg') center top / cover no-repeat;
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0, 255, 136, .07), transparent 60%),
+    linear-gradient(180deg, rgba(2, 5, 4, .15), rgba(2, 5, 4, .45)),
+    url('/stars.png') center / cover no-repeat,
+    #020504;
 }
 ::selection { background: #00ff88; color: #000; }
+
 
 /* Top bar: same as the Junior Scientist page (round Back pill + centred logo) */
 .tp-topbar {
@@ -105,18 +107,6 @@ body::before {
   padding: 8px clamp(16px, 3vw, 40px) 40px;
 }
 
-/* Pixel-dot field behind the header (like the reference) */
-.tp-page::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 520px;
-  pointer-events: none;
-  background: radial-gradient(circle, rgba(0, 255, 136, .22) 1.4px, transparent 1.8px) 0 0 / 18px 18px;
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, transparent 25%, #000 55%, transparent 80%);
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, transparent 25%, #000 55%, transparent 80%);
-  opacity: .55;
-}
 
 /* ---------- Header ---------- */
 .tm-hero {
@@ -331,7 +321,6 @@ body::before {
   border-radius: 14px;
   border: 1px dashed rgba(0, 255, 136, .35);
   background:
-    radial-gradient(circle, rgba(0, 255, 136, .12) 1px, transparent 1.4px) 0 0 / 14px 14px,
     radial-gradient(ellipse at 50% 40%, rgba(0, 255, 136, .1), transparent 70%);
   text-align: center;
 }
@@ -449,4 +438,14 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .tm-card, .tm-photo, .tm-social-btn { transition: none; }
   .tm-star { animation: none; }
+}
+
+/* ---------- small phones: compact top bar ---------- */
+@media (max-width: 420px) {
+  .tp-topbar { grid-template-columns: 44px 1fr 44px; gap: 8px; padding-top: 16px; }
+  /* label stays in the DOM for screen readers; only the arrow shows */
+  .tp-back { justify-content: center; width: 44px; min-height: 44px; padding: 0; gap: 0; font-size: 0; letter-spacing: 0; }
+  .tp-back svg { width: 18px; height: 18px; }
+  .tp-logo { justify-self: center; }
+  .tp-logo small { font-size: 7px; letter-spacing: .18em; }
 }

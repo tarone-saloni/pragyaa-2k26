@@ -143,7 +143,7 @@ export default function TeamPage() {
 
         <section className="tc-stage" aria-label={`${committee.name}: ${total} ${total === 1 ? 'member' : 'members'}`} {...pauseProps}>
           {/* the carousel */}
-          <div className="tc-carousel">
+          <div className={`tc-carousel${total === 1 ? ' tc-carousel--single' : ''}`}>
             {total > 1 && (
               <button type="button" className="tc-arrow tc-arrow--up tc-mobile-only" onClick={() => go(current - 1)} aria-label="Previous member">
                 <Arrow dir="up" />
