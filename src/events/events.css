@@ -1,0 +1,371 @@
+/* ==========================================================================
+   EVENTS PAGE (events.html). The page shell (background, top bar, title) comes
+   from src/team/team.css; this file styles the event toolbar, sections and cards.
+   Theme: emerald on gunmetal, silver text, Orbitron titles, JetBrains Mono body.
+   ========================================================================== */
+
+.ev-page {
+  --ev-neon: #00ff88;
+  --ev-steel: #8a99a8;
+  --ev-line: rgba(196, 224, 238, 0.16);
+  --ev-card: rgba(10, 14, 18, 0.78);
+  scroll-behavior: smooth;
+}
+
+/* the shared subtitle is styled for a short uppercase phrase; this one is a sentence */
+.ev-page .tm-subtitle {
+  max-width: 640px;
+  letter-spacing: 0.06em;
+  margin-right: 0;
+  text-transform: none;
+  line-height: 1.6;
+  color: #c3ccd6;
+}
+
+.ev-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- toolbar: category jump links + search ---------- */
+.ev-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 28px;
+  padding: 12px 0;
+  background: linear-gradient(180deg, rgba(5, 6, 7, 0.96) 70%, rgba(5, 6, 7, 0));
+}
+
+.ev-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ev-jump a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--ev-line);
+  border-radius: 999px;
+  background: rgba(10, 14, 18, 0.85);
+  color: #fff;
+  font: 600 12px/1 'JetBrains Mono', monospace;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+.ev-jump a > span {
+  color: var(--ev-neon);
+}
+.ev-jump a:hover,
+.ev-jump a:focus-visible {
+  border-color: var(--ev-neon);
+  color: var(--ev-neon);
+  outline: none;
+}
+
+.ev-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 260px;
+  max-width: 380px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--ev-line);
+  border-radius: 999px;
+  background: rgba(10, 14, 18, 0.85);
+}
+.ev-search:focus-within {
+  border-color: var(--ev-neon);
+}
+.ev-search svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: var(--ev-steel);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ev-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #fff;
+  font: 500 13px/1 'JetBrains Mono', monospace;
+}
+.ev-search input::placeholder {
+  color: var(--ev-steel);
+}
+
+.ev-results,
+.ev-empty {
+  margin: -12px 0 24px;
+  color: #c3ccd6;
+  font-size: 13px;
+}
+.ev-empty {
+  margin-top: 24px;
+  text-align: center;
+}
+
+/* ---------- sections ---------- */
+.ev-section {
+  scroll-margin-top: 80px;
+  margin-bottom: clamp(36px, 6vh, 64px);
+}
+.ev-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ev-line);
+}
+.ev-section-title {
+  margin: 0;
+  font: 800 clamp(18px, 2.4vw, 26px)/1.2 'Orbitron', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 0%, #e3e9ee 45%, #9aa8b5 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.ev-section-count {
+  color: var(--ev-neon);
+  font: 600 12px/1 'JetBrains Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ev-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+
+/* ---------- card ---------- */
+.ev-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--ev-line);
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 40%),
+    var(--ev-card);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+.ev-card:hover {
+  border-color: rgba(0, 255, 136, 0.45);
+  transform: translateY(-2px);
+}
+
+.ev-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ev-card-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(0, 255, 136, 0.35);
+  border-radius: 10px;
+  background: rgba(0, 255, 136, 0.06);
+}
+.ev-card-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--ev-neon);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ev-card-title {
+  margin: 0;
+  font: 700 16px/1.3 'Orbitron', sans-serif;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+.ev-card-tagline {
+  margin: 4px 0 0;
+  color: var(--ev-neon);
+  font: 600 12px/1.4 'JetBrains Mono', monospace;
+  letter-spacing: 0.04em;
+}
+.ev-card-desc {
+  margin: 0;
+  color: #c3ccd6;
+  font: 400 13px/1.65 'JetBrains Mono', monospace;
+}
+
+.ev-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ev-facts li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid var(--ev-line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.ev-facts li > span {
+  color: var(--ev-steel);
+  font: 600 10px/1 'JetBrains Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ev-facts li > b {
+  color: #fff;
+  font: 600 13px/1.3 'JetBrains Mono', monospace;
+}
+.ev-facts li.ev-fact--prize > b {
+  color: var(--ev-neon);
+}
+
+.ev-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ev-contacts-label {
+  color: var(--ev-steel);
+  font: 600 10px/1 'JetBrains Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ev-contacts ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ev-contacts li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  color: #e3e9ee;
+  font: 500 12px/1.5 'JetBrains Mono', monospace;
+}
+.ev-contacts a {
+  color: var(--ev-neon);
+  text-decoration: none;
+}
+.ev-contacts a:hover,
+.ev-contacts a:focus-visible {
+  text-decoration: underline;
+}
+.ev-contacts-faculty > span {
+  color: var(--ev-steel);
+}
+.ev-contacts-faculty > b {
+  font-weight: 600;
+}
+
+/* the main action: centred, filled emerald */
+.ev-register {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: auto;
+  min-height: 44px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: var(--ev-neon);
+  color: #021a0e;
+  font: 700 13px/1 'JetBrains Mono', monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 0 16px rgba(0, 255, 136, 0.3);
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
+}
+.ev-register svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ev-register:hover,
+.ev-register:focus-visible {
+  background: #ffffff;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+  outline: none;
+}
+.ev-register:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 640px) {
+  .ev-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ev-search {
+    /* stacked toolbar: the 260px flex-basis would otherwise become its height */
+    flex: none;
+    max-width: none;
+  }
+  .ev-card {
+    padding: 16px;
+  }
+  .ev-register {
+    align-self: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ev-page { scroll-behavior: auto; }
+  .ev-card,
+  .ev-card:hover { transition: none; transform: none; }
+}
+
+/* decrypt reveal (useDecrypt.js): invisible until the scramble starts; opacity (not
+   visibility) keeps the text available to screen readers before its card is in view */
+.ev-dec-pending {
+  opacity: 0;
+}
+
+/* cards are jump targets (eventure.html#ipl-auction): keep them clear of the top edge */
+.ev-card {
+  scroll-margin-top: 24px;
+}

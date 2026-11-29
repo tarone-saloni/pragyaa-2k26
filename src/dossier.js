@@ -2,8 +2,13 @@
 import { applyRegistrationTarget, handleRegisterClick } from './registration/eventMap';
 import { ITEMS } from './doomsday-app';
 import { EVENT_LEVELS } from './eventLevels';
+import { pickEvents, eventToSiteSub } from './events/eventUtils';
 // Aceternity <EncryptedText> decrypt reveals (src/dossier-encrypt.tsx)
 import { encryptText, encryptAll, sweepEncrypted } from './dossier-encrypt';
+// Dev only: this module starts global listeners/animations once. Letting a hot update reach
+// App.jsx would start a second copy in the open tab (duplicated, garbled text), so accept
+// the update here and reload the page instead (hot.decline() is a no-op in current Vite).
+if (import.meta.hot) import.meta.hot.accept(() => window.location.reload());
 
 export function initDossier() {
       // 10 Festival Sections Data Model with subs and rich blocks
@@ -11,46 +16,46 @@ export function initDossier() {
         {
           code: "SEC-01",
           title: "Junior Scientist",
-          subtitle: "INC-001 // INNOVATION EXPO",
-          codename: "INNOVATION EXPO",
-          threat: "CAT-3 // STABLE",
-          statusWord: "STABLE",
-          desc: "Igniting next-generation intellect before timeline collapse. School students from across the country exhibit quantum models, automated rovers, and breakthrough bio-mechanical proofs under Doctor Doom's scrutiny.",
+          subtitle: "SCHOOL SCIENCE EXPO",
+          codename: "SCHOOL SCIENCE EXPO",
+          threat: "FOR SCHOOL STUDENTS",
+          statusWord: "SCHOOL STUDENTS",
+          desc: "A science and robotics expo for school students. Students from across the country show their science models, robots and gliders, and the best projects win prizes.",
           subs: [
             {
               name: "Quantum Sparks Exhibition",
               tag: "EXPO",
-              timeOrSpecs: "DAY 01 — 10:00 - 16:00 IST",
-              secSpec: "MAIN HANGAR // SECTOR A",
-              summary: "Middle and high school prodigies present working models spanning renewable energy, automation, and applied physics.",
-              actionText: "TRANSMIT WARNING TO AVENGERS",
+              timeOrSpecs: "DAY 1 — 10:00 AM - 4:00 PM",
+              secSpec: "MAIN HALL",
+              summary: "Middle and high school students present working science models on renewable energy, automation and physics.",
+              actionText: "REGISTER",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: 10:00 - 12:30 IST",
-                  tagChip: "PROTO-EXPO",
-                  meta: "MAIN HANGAR // BAY 01",
-                  title: "Bio-Mechanical & Renewable Energy Prove-Outs",
-                  desc: "Senior Latverian researchers evaluate working prototypes of low-cost atmospheric carbon scrubbers, solar tracking photovoltaic arrays, and micro-hydro power turbines fabricated by young prodigies.",
-                  access: "ACCESS: LEVEL-01",
+                  badge: "// WHEN: 10:00 AM - 12:30 PM",
+                  tagChip: "SCIENCE MODELS",
+                  meta: "MAIN HALL",
+                  title: "Science Models: Energy & Environment",
+                  desc: "Show your working model, for example a solar tracker, a small water turbine or an air purifier. Experienced researchers will look at each model and ask you about it.",
+                  access: "SCHOOL STUDENTS",
                   status: "CONFIRMED"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: 13:30 - 16:00 IST",
-                  meta: "CENTRAL ROTUNDA // BENCH 04",
-                  title: "Automated Micro-Rovers & Sensor Nodes",
-                  desc: "Autonomous obstacle avoidance rovers traversing synthetic Martian regolith terrains with ultrasonic mapping, thermal infrared sensors, and local telemetry broadcasting.",
-                  access: "ACCESS: OPEN",
+                  badge: "// WHEN: 1:30 PM - 4:00 PM",
+                  meta: "CENTRAL HALL",
+                  title: "Robot Rovers & Sensors",
+                  desc: "Small robots that find their way around obstacles using sensors, on a test track built to look like the surface of Mars.",
+                  access: "OPEN TO ALL",
                   status: "CONFIRMED"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: 16:15 IST",
-                  meta: "STAGE A // AUDITORIUM",
-                  title: "Jury Colloquium & Innovation Laurels",
-                  desc: "Citation awards and seed grants distributed to the top three prototypes evaluated across scientific rigor, scalability, and material resourcefulness.",
-                  access: "ACCESS: PUBLIC",
+                  badge: "// WHEN: 4:15 PM",
+                  meta: "STAGE A, AUDITORIUM",
+                  title: "Results & Prizes",
+                  desc: "Certificates and prizes for the top three projects, judged on science, practicality and creative use of materials.",
+                  access: "OPEN TO ALL",
                   status: "CONFIRMED"
                 }
               ]
@@ -58,57 +63,57 @@ export function initDossier() {
             {
               name: "Robo-Junior Arena",
               tag: "ROBOTICS",
-              timeOrSpecs: "DAY 02 — 11:30 - 15:00 IST",
-              secSpec: "SECTOR B // LEXAN PIT",
-              summary: "Autonomous obstacle navigators and line-follower bots designed and deployed by young engineers under 16.",
-              actionText: "REGISTER PROTO-UNIT",
+              timeOrSpecs: "DAY 2 — 11:30 AM - 3:00 PM",
+              secSpec: "HALL B",
+              summary: "Line-follower and obstacle-avoiding robots built by students under 16.",
+              actionText: "REGISTER",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: 11:30 - 13:00 IST",
-                  tagChip: "SPEED TRACK",
-                  meta: "SECTOR B // GRID 02",
-                  title: "High-Precision Optical Line Follower League",
-                  desc: "Microcontroller bots executing PID trajectory corrections at over 2.4 meters/second across serpentine courses with hairpin 90-degree junctions and elevated ramps.",
-                  access: "ACCESS: LEVEL-02",
+                  badge: "// WHEN: 11:30 AM - 1:00 PM",
+                  tagChip: "LINE FOLLOWER",
+                  meta: "HALL B, TRACK 2",
+                  title: "Line Follower Race",
+                  desc: "Your robot follows a black line around a twisting track with sharp turns and ramps. The fastest robot to finish the track wins.",
+                  access: "UNDER 16",
                   status: "CONFIRMED"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: 13:30 - 15:00 IST",
-                  meta: "ARENA RING // CAGE",
-                  title: "Micro-Pugilist Bot Demolition & Sumo Clash",
-                  desc: "Autonomous and RC mini-combatants below 1.5kg competing in non-destructive ring-out pushes with high-traction rubber treads and angled wedge chassis.",
-                  access: "ACCESS: OPEN",
+                  badge: "// WHEN: 1:30 PM - 3:00 PM",
+                  meta: "ROBOT RING",
+                  title: "Robo Sumo",
+                  desc: "Small robots under 1.5 kg try to push each other out of a ring. No weapons and no damage, just pushing.",
+                  access: "UNDER 16",
                   status: "CONFIRMED"
                 }
               ]
             },
             {
               name: "Aero-Glider Design Challenge",
-              tag: "AVIONICS",
-              timeOrSpecs: "DAY 02 — 14:00 - 17:30 IST",
-              secSpec: "CENTRAL AIR STRIP // RUNWAY",
-              summary: "Aerodynamic glider fabrication using balsa wood and carbon composite. Flight duration and stability determine victory.",
-              actionText: "SUBMIT BLUEPRINT",
+              tag: "GLIDERS",
+              timeOrSpecs: "DAY 2 — 2:00 PM - 5:30 PM",
+              secSpec: "OPEN GROUND",
+              summary: "Build a glider from balsa wood. The glider that flies the longest and most steadily wins.",
+              actionText: "REGISTER",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: 14:00 - 15:30 IST",
-                  tagChip: "FABRICATION",
-                  meta: "AVIONICS HANGAR 3",
-                  title: "Airframe Fabrication & Laser-Cut Balancing",
-                  desc: "On-spot airframe assembly utilizing high-density balsa ribs, carbon spars, and thin monokote film with precise center-of-gravity ballast placement.",
-                  access: "ACCESS: LEVEL-01",
+                  badge: "// WHEN: 2:00 PM - 3:30 PM",
+                  tagChip: "BUILD",
+                  meta: "WORKSHOP HALL 3",
+                  title: "Build Your Glider",
+                  desc: "Build your glider on the spot from balsa wood and thin film, and balance it so it flies straight.",
+                  access: "SCHOOL STUDENTS",
                   status: "CONFIRMED"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: 16:00 - 17:30 IST",
-                  meta: "AIR STRIP LAUNCH DECK",
-                  title: "Hand-Launch Duration & Thermal Drift Trials",
-                  desc: "High-angle hand launches measuring glide ratio, dead-air hangtime, and trajectory recovery under shifting courtyard wind shear.",
-                  access: "ACCESS: OPEN",
+                  badge: "// WHEN: 4:00 PM - 5:30 PM",
+                  meta: "OPEN GROUND",
+                  title: "Flight Test",
+                  desc: "Launch your glider by hand. Judges measure how long and how far it flies, and how steady it is in the wind.",
+                  access: "OPEN TO ALL",
                   status: "CONFIRMED"
                 }
               ]
@@ -118,57 +123,57 @@ export function initDossier() {
         {
           code: "SEC-02",
           title: "About",
-          subtitle: "INC-002 // SYMPOSIUM CODEX",
-          codename: "SYMPOSIUM CODEX",
-          threat: "CAT-1 // ARCHIVE",
-          statusWord: "ARCHIVE",
-          desc: "PRAGYA 2027 is SGGS IE&T's flagship national technical symposium, re-engineered as an incursion battleground where code, steel, and intellect forge the future of the multiverse.",
+          subtitle: "ABOUT THE FESTIVAL",
+          codename: "ABOUT THE FESTIVAL",
+          threat: "40+ YEARS",
+          statusWord: "40+ YEARS",
+          desc: "PRAGYAA 2027 is the national technical festival of SGGS IE&T, Nanded: three days of competitions, workshops, talks and fun where students code, build and create together.",
           subs: [
             {
               name: "The Festival Legacy",
-              tag: "LEGACY",
-              timeOrSpecs: "EST. 1981 — 46-ACRE CAMPUS",
-              secSpec: "NANDED // MAHARASHTRA",
-              summary: "Over four decades of engineering supremacy, convening thousands of innovators across 40+ engineering institutes annually.",
-              actionText: "READ CHRONICLES",
+              tag: "HISTORY",
+              timeOrSpecs: "SINCE 1981 — 46-ACRE CAMPUS",
+              secSpec: "NANDED, MAHARASHTRA",
+              summary: "For over 40 years PRAGYA has brought together thousands of students from more than 40 engineering colleges every year.",
+              actionText: "READ MORE",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: 40+ YEARS OF SUPREMACY",
-                  tagChip: "HISTORIC CODEX",
+                  badge: "// 40+ YEARS",
+                  tagChip: "OUR HISTORY",
                   meta: "AUTONOMOUS INSTITUTE",
-                  title: "Four Decades of Engineering Supremacy",
-                  desc: "Founded as a beacon of technological excellence in Maharashtra, PRAGYA has evolved into a premier national technical festival attracting thousands of undergraduates, researchers, and venture catalysts.",
-                  access: "ACCESS: PUBLIC",
+                  title: "Over 40 Years of PRAGYA",
+                  desc: "What started as a college festival in Maharashtra is now one of the country's leading technical festivals, attracting thousands of students, researchers and startup founders.",
+                  access: "OPEN TO ALL",
                   status: "OPEN"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: THE 2027 INCURSION RE-WRITE",
-                  meta: "LATVERIAN PROTOCOL",
-                  title: "Convergence of Mechanical, Silicon, and Cyber Frontiers",
-                  desc: "Re-imagined under Doctor Doom's tactical aesthetic, PRAGYA 2027 bridges advanced robotics, quantum computational algorithms, autonomous avionics, and deep cyber warfare into a unified battleground.",
-                  access: "ACCESS: PUBLIC",
+                  badge: "// PRAGYAA 2027",
+                  meta: "THIS YEAR",
+                  title: "Robotics, Coding, AI and More",
+                  desc: "PRAGYAA 2027 brings robotics, coding, artificial intelligence, drones and cyber security together in one festival, with the look and feel of Avengers: Doomsday.",
+                  access: "OPEN TO ALL",
                   status: "OPEN"
                 }
               ]
             },
             {
-              name: "The Doomsday Directive",
-              tag: "DIRECTIVE",
-              timeOrSpecs: "TIMELINE RE-WRITING INITIATIVE",
-              secSpec: "LATVERIA CORE PROTOCOL",
-              summary: "Uniting code, steel, and intellect under one imperial command to survive the multi-timeline collapse.",
-              actionText: "VIEW DIRECTIVE",
+              name: "Our Rules & Values",
+              tag: "VALUES",
+              timeOrSpecs: "FAIR PLAY FOR EVERYONE",
+              secSpec: "HOW EVENTS ARE JUDGED",
+              summary: "Every event is judged openly and fairly, with clear rules published in advance.",
+              actionText: "READ MORE",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: SECTOR GOVERNANCE",
-                  tagChip: "IMPERIAL ORDER",
-                  meta: "INNER SANCTUM",
-                  title: "Rule of Absolute Competence",
-                  desc: "Every competition is governed by rigorous automated test suites, transparent judging rubrics, and high-impact industry benchmarks with zero room for mediocrity.",
-                  access: "ACCESS: LEVEL-03",
+                  badge: "// FAIR JUDGING",
+                  tagChip: "OUR PROMISE",
+                  meta: "ALL EVENTS",
+                  title: "Clear Rules, Fair Results",
+                  desc: "Every competition has clear judging criteria shared before the event, automated testing where possible, and judges from industry and academia.",
+                  access: "OPEN TO ALL",
                   status: "CONFIRMED"
                 }
               ]
@@ -178,106 +183,106 @@ export function initDossier() {
         {
           code: "SEC-03",
           title: "Events",
-          subtitle: "INC-003 // WARFARE & ARENAS",
-          codename: "WARFARE & ARENAS",
-          threat: "CAT-5 // HOSTILE",
-          statusWord: "HOSTILE",
-          desc: "Combat zones across software, mechanical warfare, avionics, and quantum cryptography. High-stakes competition with massive bounty pools and national glory.",
+          subtitle: "TECHNICAL COMPETITIONS",
+          codename: "TECHNICAL COMPETITIONS",
+          threat: "COMPETITIONS",
+          statusWord: "COMPETITIONS",
+          desc: "Competitions in robotics, coding, drones and more, with big cash prizes. Pick an event to see the details and register.",
           subs: [
             {
-              name: "RoboWars // Heavyweight 60KG",
-              tag: "WARFARE",
-              timeOrSpecs: "60KG CLASS — STEEL CAGE",
-              secSpec: "BOUNTY: ₹75,000 // FULL LEXAN SHIELD",
-              summary: "Armor-crushing pneumatic flippers, hardened carbide spinning blades, and tracked destroyers battle in bulletproof Lexan containment.",
-              actionText: "DEPLOY COMBAT BOT",
+              name: "RoboWars (60 kg)",
+              tag: "ROBOTICS",
+              timeOrSpecs: "60 KG ROBOTS — SAFE ENCLOSED ARENA",
+              secSpec: "PRIZE: ₹75,000",
+              summary: "Build a 60 kg fighting robot and battle other robots inside a safe, enclosed arena.",
+              actionText: "REGISTER",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: 60KG HEAVYWEIGHT COMBAT",
-                  tagChip: "STEEL WARFARE",
-                  meta: "ARENA LEXAN ENCLOSURE",
-                  title: "Armor-Crushing Pneumatics & Kinetic Spinners",
-                  desc: "Bots armored in Hardox 500 steel and aircraft-grade 7075 aluminum engage in full-contact kinetic combat. Features dual hazards: arena pit drop and reciprocating perimeter spikes.",
-                  access: "ACCESS: HAZARDOUS",
+                  badge: "// 60 KG ROBOT FIGHTS",
+                  tagChip: "ROBOT COMBAT",
+                  meta: "ROBOWARS ARENA",
+                  title: "Robot Battles",
+                  desc: "Robots up to 60 kg fight inside a closed arena with strong see-through walls. Push, flip or disable the other robot to win. Watch out for the pit and the spikes on the arena floor.",
+                  access: "TEAM EVENT",
                   status: "CONFIRMED"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: TECHNICAL SAFETY INSPECTION",
-                  meta: "TECH PIT // BAY 02",
-                  title: "Failsafe Radio Links & Pneumatic De-Pressurization",
-                  desc: "Mandatory tech inspection enforcing radio frequency isolation, mechanical master switches, removable weapon locks, and 12-bar pressure certification.",
-                  access: "ACCESS: RESTRICTED",
+                  badge: "// BEFORE YOU FIGHT",
+                  meta: "SAFETY CHECK AREA",
+                  title: "Safety Check",
+                  desc: "Every robot must pass a safety check first: a working remote kill switch, a main power switch and locks on any weapons.",
+                  access: "COMPULSORY",
                   status: "CONFIRMED"
                 }
               ]
             },
             {
-              name: "Incursion Hackathon 36H",
-              tag: "CYBER",
+              name: "36-Hour Hackathon",
+              tag: "CODING",
               timeOrSpecs: "36 HOURS NON-STOP",
-              secSpec: "BOUNTY: ₹1,00,000 // 100 SQUADS",
-              summary: "Build production-grade solutions tackling AI security, decentralized infrastructure, or disaster telemetry under extreme time pressure.",
-              actionText: "REGISTER TEAM",
+              secSpec: "PRIZE: ₹1,00,000 — UP TO 100 TEAMS",
+              summary: "Work in a team for 36 hours to build a working solution to a real problem in AI, security or disaster management.",
+              actionText: "REGISTER",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: 36 HOURS CONTINUOUS",
-                  tagChip: "CORE HACK",
-                  meta: "LABS COMPLEX // SERVER CORE",
-                  title: "Frontier AI & Secure Decentralized Protocols",
-                  desc: "Squads develop and deploy functional full-stack architectures tackling zero-knowledge telemetry, resilient edge AI for austere environments, or autonomous drone mesh networks.",
-                  access: "ACCESS: LEVEL-02",
+                  badge: "// 36 HOURS NON-STOP",
+                  tagChip: "HACKATHON",
+                  meta: "COMPUTER LABS",
+                  title: "Build a Working Project",
+                  desc: "Pick a problem statement and build a working app or system with your team: for example an AI tool, a secure data system or a drone network for disaster relief.",
+                  access: "TEAM EVENT",
                   status: "CONFIRMED"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: EVALUATION MATRIX",
-                  meta: "COMM PANEL REVIEW",
-                  title: "Git Commit Velocity & Architectural Defense",
-                  desc: "Judged by senior architects on codebase modularity, test coverage, API security hardening, real-world utility, and live end-to-end demonstrations.",
-                  access: "ACCESS: PUBLIC",
+                  badge: "// HOW IT'S JUDGED",
+                  meta: "JUDGING PANEL",
+                  title: "Judging",
+                  desc: "Senior engineers judge how well your code is organised and tested, how secure it is, how useful it is in real life, and a live demo of your project.",
+                  access: "OPEN TO ALL",
                   status: "OPEN"
                 }
               ]
             },
             {
-              name: "Code Blitz // Algo Wars",
-              tag: "ALGORITHMS",
+              name: "Code Blitz (Coding Contest)",
+              tag: "CODING",
               timeOrSpecs: "SPEED CODING — 3 ROUNDS",
-              secSpec: "ALL RUNTIMES // STRICT MEMORY CAPS",
-              summary: "Competitive algorithmic programming contest testing raw speed, time complexity, and distributed system puzzles.",
-              actionText: "ENTER ARENA",
+              secSpec: "ANY LANGUAGE — TIME & MEMORY LIMITS",
+              summary: "A competitive programming contest. Solve problems quickly and correctly to move up the leaderboard.",
+              actionText: "REGISTER",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: 3 PROGRESSIVE ROUNDS",
-                  tagChip: "ALGO DUEL",
+                  badge: "// 3 ROUNDS",
+                  tagChip: "CODING CONTEST",
                   meta: "CCF LAB 1 & 2",
-                  title: "Sub-Second Dynamic Programming & Graph Theory",
-                  desc: "Head-to-head competitive coding rounds. Real-time leaderboard updates with automated test suites verifying time and memory complexity down to the millisecond.",
-                  access: "ACCESS: OPEN",
+                  title: "Algorithms & Problem Solving",
+                  desc: "Solve programming problems, for example on dynamic programming and graphs. Your code is tested automatically for correct answers within time and memory limits, with a live leaderboard.",
+                  access: "INDIVIDUAL",
                   status: "CONFIRMED"
                 }
               ]
             },
             {
               name: "Drone Racing League",
-              tag: "FPV",
-              timeOrSpecs: "NIGHT FPV CIRCUIT",
-              secSpec: "5.8GHZ MESH // LED GATES",
-              summary: "High-speed multi-rotor obstacle navigation through LED gates at speeds up to 120 km/h.",
-              actionText: "REGISTER PILOT",
+              tag: "DRONES",
+              timeOrSpecs: "FPV DRONE RACE — NIGHT RACE",
+              secSpec: "5.8 GHZ VIDEO — LIT-UP GATES",
+              summary: "Fly your drone at high speed through a course of lit-up gates. The fastest clean run wins.",
+              actionText: "REGISTER",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: NIGHT RUN // SPEED GATES",
-                  tagChip: "FPV CIRCUIT",
+                  badge: "// NIGHT RACE",
+                  tagChip: "FPV RACE",
                   meta: "CENTRAL COURTYARD",
-                  title: "Multi-Rotor Precision High-G Trajectory Races",
-                  desc: "Pilots navigate 5-inch carbon quadcopters through illuminated emerald neon gates, hairpin dive loops, and split-S chicanes with live HD video streaming to ground stations.",
-                  access: "ACCESS: PILOT ONLY",
+                  title: "Drone Race Through Light Gates",
+                  desc: "Fly a 5-inch FPV drone through lit-up gates and tight turns, watching a live video feed from your drone. The fastest clean run wins.",
+                  access: "PILOTS ONLY",
                   status: "CONFIRMED"
                 }
               ]
@@ -287,57 +292,57 @@ export function initDossier() {
         {
           code: "SEC-04",
           title: "Team",
-          subtitle: "INC-004 // CORE DIRECTORATE",
-          codename: "CORE DIRECTORATE",
-          threat: "CAT-2 // COMMAND",
-          statusWord: "COMMAND",
-          desc: "The high council executing the festival protocols. Engineers, coordinators, and directors maintaining timeline integrity across all sectors.",
+          subtitle: "ORGANISING TEAM",
+          codename: "ORGANISING TEAM",
+          threat: "CONTACT US",
+          statusWord: "CONTACT US",
+          desc: "The students and faculty who organise PRAGYAA 2027: the coordinators, the technical team and the hospitality team.",
           subs: [
             {
-              name: "Executive Directorate",
-              tag: "DIRECTORS",
-              timeOrSpecs: "GOVERNANCE & SYMPOSIUM LEADERSHIP",
-              secSpec: "ADMINISTRATIVE CHAMBER",
-              summary: "Institutional convenors, faculty patrons, and chief coordinators overseeing nationwide student delegations.",
-              actionText: "CONTACT CONVENORS",
+              name: "Festival Leadership",
+              tag: "LEADERSHIP",
+              timeOrSpecs: "FACULTY & STUDENT LEADS",
+              secSpec: "FESTIVAL OFFICE",
+              summary: "Faculty coordinators and student leads who plan and run the whole festival.",
+              actionText: "CONTACT",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: PATRON & DIRECTORATE",
-                  tagChip: "COUNCIL LEAD",
+                  badge: "// FACULTY",
+                  tagChip: "FACULTY",
                   meta: "DIRECTOR'S OFFICE",
                   title: "Director & Dean of Student Affairs",
-                  desc: "Executive patrons providing institutional governance, festival infrastructure, academic accreditations, and nationwide university liaison protocols.",
-                  access: "ACCESS: LEVEL-04",
+                  desc: "Senior faculty who support the festival, provide the campus facilities and connect with other universities.",
+                  access: "CONTACT VIA OFFICE",
                   status: "CONFIRMED"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: STUDENT SECRETARIAT",
-                  meta: "SAC MAIN DESK",
-                  title: "General Secretary & Core Student Convenors",
-                  desc: "Student directors heading event operations, arena schedules, corporate sponsorships, guest hospitality, and delegate dispatch across Maharashtra and neighboring states.",
-                  access: "ACCESS: OPEN",
+                  badge: "// STUDENTS",
+                  meta: "STUDENT ACTIVITY CENTRE",
+                  title: "General Secretary & Student Coordinators",
+                  desc: "Students who run the events, schedules, sponsorships and guest hospitality, and who stay in touch with visiting students from across the country.",
+                  access: "OPEN TO ALL",
                   status: "CONFIRMED"
                 }
               ]
             },
             {
-              name: "Technical Directorate",
-              tag: "SYSTEMS",
-              timeOrSpecs: "ARCHITECTURE & INFRASTRUCTURE",
-              secSpec: "SERVER CORE // TELEMETRY",
-              summary: "Engineers of the 3D incursion portal, network grid, digital registration servers, and arena telemetry nodes.",
-              actionText: "VIEW DEV LOGS",
+              name: "Technical Team",
+              tag: "TECH TEAM",
+              timeOrSpecs: "WEBSITE & REGISTRATIONS",
+              secSpec: "WEB & SYSTEMS",
+              summary: "They build and run the festival website, online registrations and live scoreboards.",
+              actionText: "CONTACT",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: SYSTEM ARCHITECTS",
-                  tagChip: "CORE DEV",
-                  meta: "INFRASTRUCTURE CLUSTER",
-                  title: "Portal Engineers & Distributed Systems Leads",
-                  desc: "Architects responsible for high-throughput registration microservices, real-time arena scoring feeds, and the 3D Latverian portal client.",
-                  access: "ACCESS: LEVEL-03",
+                  badge: "// WEB TEAM",
+                  tagChip: "DEVELOPERS",
+                  meta: "TECH TEAM",
+                  title: "Website & Registration Team",
+                  desc: "Responsible for this website, the online registration system and the live scores during events.",
+                  access: "OPEN TO ALL",
                   status: "CONFIRMED"
                 }
               ]
@@ -347,173 +352,167 @@ export function initDossier() {
         {
           code: "SEC-05",
           title: "Schedule",
-          subtitle: "INC-005 // TEMPORAL MATRIX",
-          codename: "TEMPORAL MATRIX",
-          threat: "CAT-2 // SYNCHRONIZED",
-          statusWord: "SYNCHRONIZED",
-          desc: "The multiverse fractures at an exponential rate. Three days of relentless innovation, quantum hackathons, guest keynotes, and arena showdowns synchronized across all campus nodes.",
+          subtitle: "3-DAY SCHEDULE",
+          codename: "3-DAY SCHEDULE",
+          threat: "3 DAYS",
+          statusWord: "3 DAYS",
+          desc: "Three days of competitions, hackathons, guest talks and finals. See what happens on each day.",
           subs: [
             {
-              name: "Day 01 // The Incursion Begins",
-              tag: "DAY 01",
-              tabTitle: "DAY 01 // THE INCURSION",
-              tabSub: "Chassis Alloy: V5b-71 90 // Hack Launch",
-              tabStatus: "ACTIVE VECTOR",
-              timeOrSpecs: "09:00 - 22:00 IST",
-              secSpec: "CEREMONY & HACK LAUNCH",
-              intelChip: "OPENING // ACTIVE",
-              actionText: "TRANSMIT WARNING TO AVENGERS",
+              name: "Day 1: Opening Day",
+              tag: "DAY 1",
+              tabTitle: "DAY 1 // OPENING DAY",
+              tabSub: "Opening ceremony & hackathon start",
+              tabStatus: "VIEW",
+              timeOrSpecs: "9:00 AM - 10:00 PM",
+              secSpec: "OPENING & HACKATHON START",
+              intelChip: "DAY 1",
+              actionText: "VIEW DAY 1",
               actionLinks: [
-                { text: "INSPECT SCHEMATICS / SYNC", href: "#sync" },
-                { text: "CALIBRATE FREQUENCY", href: "#calibrate" },
-                { text: "ACCESS RESTRICTED CIPHER [.PDF]", href: "#cipher" }
+                { text: "DOWNLOAD FULL SCHEDULE [.PDF]", href: "#schedule" }
               ],
               blocks: [
                 {
                   featured: false,
-                  badge: "// SPEC: 09:00 - 11:30 IST",
-                  meta: "AUDITORIUM OMEGA // MAIN SANCTUM",
-                  title: "SOVEREIGN COMMENCEMENT & IMPERIAL KEYNOTE",
-                  desc: "Official opening ceremony of PRAGYA 2027. Inaugural address by festival chairs, chancellor of research, and invited industry luminaries. Global broadcast stream goes hot.",
-                  access: "[ ACCESS: LEVEL-01 ]",
+                  badge: "// 9:00 AM - 11:30 AM",
+                  meta: "MAIN AUDITORIUM",
+                  title: "Opening Ceremony & Keynote",
+                  desc: "Official opening of PRAGYAA 2027, with welcome speeches by the festival chairs and invited guests from industry. Streamed live online.",
+                  access: "OPEN TO ALL",
                   status: "CONFIRMED"
                 },
                 {
                   featured: true,
-                  badge: "// SPEC: 11:30 - 14:00 IST",
-                  meta: "SECTOR 7 // INNOVATION LABS",
-                  tagChip: "CORE HACK",
-                  title: "HACKATHON LAUNCH: PROJECT BATTLEWORLD",
-                  desc: "Unveiling of the 36-hour hackathon problem statements. Quantum sandbox provisioning, mentor sync-ops, repository initialization, and team workspace assignments.",
-                  access: "[ DEV CLUSTER ]",
-                  status: "36-HR MARATHON"
+                  badge: "// 11:30 AM - 2:00 PM",
+                  meta: "INNOVATION LABS",
+                  tagChip: "HACKATHON",
+                  title: "Hackathon Starts",
+                  desc: "The 36-hour hackathon problem statements are announced. Teams get their workspaces, meet their mentors and start coding.",
+                  access: "HACKATHON TEAMS",
+                  status: "36 HOURS"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: 14:30 - 17:00 IST",
-                  meta: "HALL OF DIRECTIVES // CHAMBER B",
-                  title: "ARCANE TECH SYMPOSIUM: AI & QUANTUM SYSTEMS",
-                  desc: "Specialized tech masterclasses spanning generative AI architectures, distributed quantum algorithms, robotics swarm demos, and autonomous aerial hardware testing.",
-                  access: "[ MASTERCLASS ]",
-                  status: "SEATS RESTRICTED"
+                  badge: "// 2:30 PM - 5:00 PM",
+                  meta: "SEMINAR HALL B",
+                  title: "Tech Talks: AI, Robotics & Drones",
+                  desc: "Workshops and talks on generative AI, robotics, robot swarms and drone hardware.",
+                  access: "WORKSHOP",
+                  status: "LIMITED SEATS"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: 18:00 - 22:00 IST",
-                  meta: "CYBER-COLOSSEUM // ARENA 01",
-                  title: "NEURAL ARENA SHOWDOWN & CODEX REVEAL",
-                  desc: "Competitive algorithmic battles, live CTF qualifiers, robotics combat heats, followed by the Day 01 conclusion: the ceremonial Codex projection & synth-wave concert.",
-                  access: "[ COMPETITIVE ]",
-                  status: "SPECTATOR ACTIVE"
+                  badge: "// 6:00 PM - 10:00 PM",
+                  meta: "ARENA 1",
+                  title: "Coding Battles, RoboWars Heats & Evening Show",
+                  desc: "Coding contests, capture-the-flag qualifiers and the first RoboWars rounds, followed by a light show and a concert to close Day 1.",
+                  access: "COMPETITION",
+                  status: "OPEN TO WATCH"
                 }
               ]
             },
             {
-              name: "Day 02 // Multiverse Convergence",
-              tag: "DAY 02",
-              tabTitle: "DAY 02 // MULTIVERSE CONVERGENCE",
-              tabSub: "Phase Drift: ±0.0003 Sec // Keynotes",
-              tabStatus: "STANDBY",
-              timeOrSpecs: "09:30 - 23:00 IST",
-              secSpec: "ROBOWARS & KEYNOTE SESSIONS",
-              intelChip: "CONVERGENCE // ACTIVE",
-              actionText: "TRANSMIT WARNING TO AVENGERS",
+              name: "Day 2: Competitions & Talks",
+              tag: "DAY 2",
+              tabTitle: "DAY 2 // COMPETITIONS & TALKS",
+              tabSub: "RoboWars, startup pitches & keynotes",
+              tabStatus: "VIEW",
+              timeOrSpecs: "9:30 AM - 11:00 PM",
+              secSpec: "ROBOWARS & KEYNOTES",
+              intelChip: "DAY 2",
+              actionText: "VIEW DAY 2",
               actionLinks: [
-                { text: "INSPECT SCHEMATICS / SYNC", href: "#sync" },
-                { text: "CALIBRATE FREQUENCY", href: "#calibrate" },
-                { text: "ACCESS RESTRICTED CIPHER [.PDF]", href: "#cipher" }
+                { text: "DOWNLOAD FULL SCHEDULE [.PDF]", href: "#schedule" }
               ],
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: 09:30 - 13:30 IST",
-                  meta: "STEEL PIT // ARENA 1",
-                  tagChip: "ARENA COMBAT",
-                  title: "ROBOWARS 60KG HEAVYWEIGHT ELIMINATORS",
-                  desc: "Full-contact kinetic clashing. Hardox-armored spinners, pneumatics, and carbide blades clash inside the bulletproof Lexan containment zone.",
-                  access: "[ ACCESS: HAZARDOUS ]",
+                  badge: "// 9:30 AM - 1:30 PM",
+                  meta: "ROBOWARS ARENA",
+                  tagChip: "ROBOWARS",
+                  title: "RoboWars 60 kg Elimination Rounds",
+                  desc: "Knockout rounds of RoboWars: 60 kg robots fight inside the closed arena.",
+                  access: "OPEN TO WATCH",
                   status: "CONFIRMED"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: 14:00 - 17:00 IST",
-                  meta: "INCUBATION FORUM // AUDI 2",
-                  title: "EVENTURE ANGEL SYNDICATE & LIGHTNING PITCH STAGE",
-                  desc: "Top 15 collegiate tech startups deliver rapid 3-minute pitches to venture capitalists and angel investors competing for ₹25 Lakhs seed capital.",
-                  access: "[ ACCESS: LEVEL-02 ]",
+                  badge: "// 2:00 PM - 5:00 PM",
+                  meta: "AUDITORIUM 2",
+                  title: "eVenture Startup Pitches",
+                  desc: "The top 15 student startups pitch their ideas in 3 minutes each to investors, competing for ₹25 lakh in seed funding.",
+                  access: "STARTUP TEAMS",
                   status: "CONFIRMED"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: 17:30 - 19:30 IST",
-                  meta: "CCF LABS // SPRINT ARENA",
-                  title: "CODE BLITZ ALGORITHMIC DUEL — SEMIFINALS",
-                  desc: "High-speed speed coding rounds testing optimal sub-second runtime performance under extreme memory constraints and adversarial test suites.",
-                  access: "[ ACCESS: OPEN ]",
+                  badge: "// 5:30 PM - 7:30 PM",
+                  meta: "CCF LABS",
+                  title: "Code Blitz Semi-Finals",
+                  desc: "Speed coding rounds where your solution must be correct and run within strict time and memory limits.",
+                  access: "OPEN TO ALL",
                   status: "CONFIRMED"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: 20:00 - 23:00 IST",
-                  meta: "OPEN AMPHITHEATER // BROADCAST",
-                  title: "COSMIC KEYNOTE & MULTIVERSE SYMPHONY",
-                  desc: "Celebrity keynotes from deep-tech pioneers followed by visual projection mapping on the central dome.",
-                  access: "[ BROADCAST ]",
+                  badge: "// 8:00 PM - 11:00 PM",
+                  meta: "OPEN AMPHITHEATRE",
+                  title: "Celebrity Keynote & Light Show",
+                  desc: "Talks by well-known tech pioneers, followed by a light projection show on the central dome.",
+                  access: "OPEN TO ALL",
                   status: "CONFIRMED"
                 }
               ]
             },
             {
-              name: "Day 03 // Battleworld Protocol",
-              tag: "DAY 03",
-              tabTitle: "DAY 03 // BATTLEWORLD PROTOCOL",
-              tabSub: "Cipher Entropy: Restricted // Grand Finale",
-              tabStatus: "CLASSIFIED",
-              timeOrSpecs: "10:00 - 22:30 IST",
-              secSpec: "GRAND FINALS & VALEDICTION",
-              intelChip: "FINALE // ACTIVE",
-              actionText: "TRANSMIT WARNING TO AVENGERS",
+              name: "Day 3: Finals & Prizes",
+              tag: "DAY 3",
+              tabTitle: "DAY 3 // FINALS & PRIZES",
+              tabSub: "Grand finals & prize ceremony",
+              tabStatus: "VIEW",
+              timeOrSpecs: "10:00 AM - 10:30 PM",
+              secSpec: "FINALS & CLOSING CEREMONY",
+              intelChip: "DAY 3",
+              actionText: "VIEW DAY 3",
               actionLinks: [
-                { text: "INSPECT SCHEMATICS / SYNC", href: "#sync" },
-                { text: "CALIBRATE FREQUENCY", href: "#calibrate" },
-                { text: "ACCESS RESTRICTED CIPHER [.PDF]", href: "#cipher" }
+                { text: "DOWNLOAD FULL SCHEDULE [.PDF]", href: "#schedule" }
               ],
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: 10:00 - 13:30 IST",
-                  meta: "STEEL ARENA // CAGE A",
-                  tagChip: "CHAMPIONSHIP",
-                  title: "ROBOWARS ULTIMATE SHOWDOWN & GRAND FINALE",
-                  desc: "The surviving heavyweight titans battle in the final championship rumble for institutional glory and national accolades.",
-                  access: "[ ACCESS: ARENA ]",
+                  badge: "// 10:00 AM - 1:30 PM",
+                  meta: "ROBOWARS ARENA",
+                  tagChip: "FINALS",
+                  title: "RoboWars Grand Final",
+                  desc: "The last robots standing fight in the final for the RoboWars championship.",
+                  access: "OPEN TO WATCH",
                   status: "CONFIRMED"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: 14:00 - 16:30 IST",
-                  meta: "MAIN SANCTUM // JURY PANEL",
-                  title: "HACKATHON FINAL JURY EVALUATION & REVEAL",
-                  desc: "Top 10 shortlisted squads pitch working prototypes to CTOs and defense researchers. Code commits locked.",
-                  access: "[ ACCESS: JURY ]",
+                  badge: "// 2:00 PM - 4:30 PM",
+                  meta: "MAIN AUDITORIUM",
+                  title: "Hackathon Final Judging & Results",
+                  desc: "The top 10 hackathon teams demo their projects to industry experts and researchers. Coding stops before judging.",
+                  access: "HACKATHON TEAMS",
                   status: "CONFIRMED"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: 17:00 - 20:00 IST",
-                  meta: "AUDITORIUM OMEGA // MAIN STAGE",
-                  title: "IMPERIAL VALEDICTORY & PRAGYA 2027 TROPHY PROTOCOL",
-                  desc: "Felicitation of winners across all 10 festival categories, distribution of cash awards, and the grand culmination address.",
-                  access: "[ ACCESS: ALL ]",
+                  badge: "// 5:00 PM - 8:00 PM",
+                  meta: "MAIN AUDITORIUM",
+                  title: "Closing Ceremony & Prize Distribution",
+                  desc: "Winners of all 10 festival categories are announced and receive their prizes, followed by the closing address.",
+                  access: "OPEN TO ALL",
                   status: "CONFIRMED"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: 20:30 - 22:30 IST",
-                  meta: "CAMPUS ESPLANADE // STAGE 0",
-                  title: "CHRONO DISSOLUTION & CELEBRATION CONCERT",
-                  desc: "The incursion tethers close with an electrifying EDM and synth-wave festival performance.",
-                  access: "[ ACCESS: ALL ]",
+                  badge: "// 8:30 PM - 10:30 PM",
+                  meta: "CAMPUS GROUND, MAIN STAGE",
+                  title: "Closing Concert",
+                  desc: "PRAGYAA 2027 ends with a live music concert.",
+                  access: "OPEN TO ALL",
                   status: "OPEN"
                 }
               ]
@@ -523,48 +522,48 @@ export function initDossier() {
         {
           code: "SEC-06",
           title: "Gallery",
-          subtitle: "INC-006 // VISUAL ARCHIVES",
-          codename: "VISUAL ARCHIVES",
-          threat: "CAT-1 // INTEL",
-          statusWord: "INTEL",
-          desc: "Declassified photographic archives and footage from previous editions of PRAGYA and live feeds from the current staging zones.",
+          subtitle: "PHOTOS & VIDEOS",
+          codename: "PHOTOS & VIDEOS",
+          threat: "PAST EDITIONS",
+          statusWord: "PAST EDITIONS",
+          desc: "Photos and videos from past editions of PRAGYA.",
           subs: [
             {
-              name: "Arena Combat Archives",
-              tag: "COMBAT",
-              timeOrSpecs: "1000 FPS TELEMETRY STILLS",
-              secSpec: "DE-CLASSIFIED FOOTAGE",
-              summary: "High-speed photography of metal impacts, pneumatic flips, and kinetic blade collisions.",
-              actionText: "LAUNCH ARCHIVE",
+              name: "RoboWars Photos",
+              tag: "ROBOWARS",
+              timeOrSpecs: "HIGH-SPEED PHOTOS",
+              secSpec: "PAST EDITIONS",
+              summary: "Sparks, flying metal and big hits captured in the RoboWars arena.",
+              actionText: "VIEW PHOTOS",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: HIGH-SPEED TELEMETRY",
-                  tagChip: "INTEL STILLS",
-                  meta: "STEEL PIT ENCLOSURE",
-                  title: "Kinetic Impacts & Fragment Trajectory Captures",
-                  desc: "Photographic series capturing high-energy spark bursts, titanium armor shearing, and pneumatic launches at micro-second exposure times.",
-                  access: "ACCESS: PUBLIC",
+                  badge: "// HIGH-SPEED PHOTOS",
+                  tagChip: "ROBOWARS",
+                  meta: "ROBOWARS ARENA",
+                  title: "Best Moments from the Arena",
+                  desc: "High-speed photos of sparks, flips and big hits from past RoboWars battles.",
+                  access: "OPEN TO ALL",
                   status: "OPEN"
                 }
               ]
             },
             {
-              name: "Hackathon Night Warfare",
-              tag: "DEVELOPERS",
-              timeOrSpecs: "03:00 AM COLD SPRINT RECORDS",
-              secSpec: "LABORATORY INTEL",
-              summary: "Developers immersed in deep architectural focus, dual-monitor arrays, and algorithmic whiteboards.",
-              actionText: "BROWSE REEL",
+              name: "Hackathon Nights",
+              tag: "HACKATHON",
+              timeOrSpecs: "BEHIND THE SCENES",
+              secSpec: "COMPUTER LABS",
+              summary: "Teams coding through the night during the 36-hour hackathon.",
+              actionText: "VIEW PHOTOS",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: CODE WARFARE REEL",
-                  tagChip: "NIGHT SPRINT",
-                  meta: "CCF LABS COMPLEX",
-                  title: "Midnight Architectural Breakthroughs",
-                  desc: "Candid photo chronicles of squads building through the 36-hour sprint, debugging neural model weights and hardware micro-controller pinouts.",
-                  access: "ACCESS: PUBLIC",
+                  badge: "// BEHIND THE SCENES",
+                  tagChip: "HACKATHON",
+                  meta: "CCF LABS",
+                  title: "Coding Through the Night",
+                  desc: "Candid photos of teams working through the 36-hour hackathon: late-night coding, debugging and building hardware.",
+                  access: "OPEN TO ALL",
                   status: "OPEN"
                 }
               ]
@@ -574,48 +573,48 @@ export function initDossier() {
         {
           code: "SEC-07",
           title: "eVenture",
-          subtitle: "INC-007 // STARTUP CATALYST",
-          codename: "STARTUP CATALYST",
-          threat: "CAT-3 // COMMERCIAL",
-          statusWord: "COMMERCIAL",
-          desc: "The entrepreneurial epicenter connecting student startups, visionary founders, seed investors, and venture capitalists.",
+          subtitle: "STARTUPS & ENTREPRENEURSHIP",
+          codename: "STARTUPS & ENTREPRENEURSHIP",
+          threat: "FOR STARTUPS",
+          statusWord: "FOR STARTUPS",
+          desc: "Everything for student startups: pitch your idea to investors, learn from founders and find internships.",
           subs: [
             {
               name: "Elevator Pitch Arena",
               tag: "PITCH",
-              timeOrSpecs: "3 MINUTES — ANGEL PANEL",
-              secSpec: "25L SEED FUND POOL",
-              summary: "Founders deliver rapid-fire pitches to an esteemed panel of VC partners and angel syndicate leads.",
-              actionText: "SUBMIT DECK",
+              timeOrSpecs: "3-MINUTE PITCH — INVESTOR PANEL",
+              secSpec: "₹25 LAKH SEED FUND",
+              summary: "Pitch your startup in 3 minutes to a panel of investors.",
+              actionText: "REGISTER",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: 3-MINUTE PITCH PROTOCOL",
-                  tagChip: "SEED ARENA",
+                  badge: "// 3-MINUTE PITCH",
+                  tagChip: "PITCH",
                   meta: "INCUBATION AUDITORIUM",
-                  title: "Seed Capital Syndicate & Term Sheet Offers",
-                  desc: "Early-stage deeptech, robotics, and SaaS student ventures present product-market fit metrics, revenue trajectories, and patent defensibility to a panel of accredited angels.",
-                  access: "ACCESS: LEVEL-02",
+                  title: "Pitch for Seed Funding",
+                  desc: "Student startups in tech, robotics or software present their product, their customers and their plans to a panel of investors, who may offer seed funding.",
+                  access: "STARTUP TEAMS",
                   status: "CONFIRMED"
                 }
               ]
             },
             {
               name: "Talent & Internship Expo",
-              tag: "RECRUIT",
+              tag: "JOBS",
               timeOrSpecs: "50+ TECH STARTUPS",
-              secSpec: "ON-SPOT PORTFOLIO AUDITS",
-              summary: "Direct walk-in interviews and portfolio reviews for high-growth tech internships and early engineering roles.",
-              actionText: "DROP RESUME",
+              secSpec: "ON-THE-SPOT RESUME REVIEWS",
+              summary: "Walk-in interviews and resume reviews for internships and entry-level jobs at tech startups.",
+              actionText: "REGISTER",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: TECHNICAL RECRUITING",
-                  tagChip: "TALENT EXPO",
+                  badge: "// INTERNSHIPS & JOBS",
+                  tagChip: "HIRING",
                   meta: "CAREER PLAZA",
-                  title: "Direct Engineering Interviews & Core Roles",
-                  desc: "Fast-track technical interviews for AI engineers, embedded systems programmers, backend architects, and mechanical CAD specialists.",
-                  access: "ACCESS: OPEN",
+                  title: "Interviews for Engineering Roles",
+                  desc: "Quick interviews for roles in AI, embedded systems, backend development and mechanical design.",
+                  access: "OPEN TO ALL",
                   status: "CONFIRMED"
                 }
               ]
@@ -625,48 +624,48 @@ export function initDossier() {
         {
           code: "SEC-08",
           title: "FAQ",
-          subtitle: "INC-008 // INTEL & GUIDELINES",
-          codename: "INTEL & GUIDELINES",
-          threat: "CAT-1 // GUIDELINES",
-          statusWord: "GUIDELINES",
-          desc: "Operational briefs, registration guidelines, accommodation protocols, and rules of engagement for all participants.",
+          subtitle: "HELP & GUIDELINES",
+          codename: "HELP & GUIDELINES",
+          threat: "HELP",
+          statusWord: "HELP",
+          desc: "Answers to common questions about registration, eligibility, stay and rules.",
           subs: [
             {
               name: "General & Registration FAQ",
               tag: "FAQ",
-              timeOrSpecs: "OPERATIONAL DIRECTIVES",
-              secSpec: "DELEGATE HELP DESK",
-              summary: "Eligibility, team composition, cross-college rules, and festival entry requirements.",
-              actionText: "VERIFY CREDENTIALS",
+              timeOrSpecs: "COMMON QUESTIONS",
+              secSpec: "HELP DESK",
+              summary: "Eligibility, teams, students from other colleges and festival entry.",
+              actionText: "READ MORE",
               blocks: [
                 {
                   isFaq: true,
                   featured: true,
-                  badge: "// FAQ: ELIGIBILITY & ROSTER",
-                  meta: "RULES CODEX",
-                  title: "Who is eligible to compete in PRAGYA 2027?",
-                  desc: "Any student actively enrolled in a recognized school, polytechnic, undergraduate, or postgraduate program holding a valid student ID card is eligible across all events.",
-                  access: "ACCESS: PUBLIC",
+                  badge: "// FAQ: ELIGIBILITY",
+                  meta: "RULES",
+                  title: "Who can take part in PRAGYAA 2027?",
+                  desc: "Any student currently studying in a recognised school, polytechnic, undergraduate or postgraduate course, with a valid student ID card, can take part in all events.",
+                  access: "OPEN TO ALL",
                   status: "OPEN"
                 },
                 {
                   isFaq: true,
                   featured: false,
-                  badge: "// FAQ: CROSS-COLLEGE SQUADS",
-                  meta: "RULES CODEX",
-                  title: "Can squads consist of members from different colleges?",
-                  desc: "Yes! Flagship events including the 36-Hour Hackathon and RoboWars Heavyweight allow cross-institutional collaboration with no penalty.",
-                  access: "ACCESS: PUBLIC",
+                  badge: "// FAQ: TEAMS",
+                  meta: "RULES",
+                  title: "Can a team have members from different colleges?",
+                  desc: "Yes. Main events such as the 36-Hour Hackathon and RoboWars allow teams with members from different colleges.",
+                  access: "OPEN TO ALL",
                   status: "OPEN"
                 },
                 {
                   isFaq: true,
                   featured: false,
-                  badge: "// FAQ: CAMPUS LODGING",
-                  meta: "HOSPITALITY PROTOCOL",
-                  title: "Is residential accommodation provided on the campus?",
-                  desc: "Yes. Separate well-equipped hostel facilities for male and female delegates are available on campus with pre-booking, including meals and transport shuttles.",
-                  access: "ACCESS: PUBLIC",
+                  badge: "// FAQ: STAY",
+                  meta: "ACCOMMODATION",
+                  title: "Is accommodation available on campus?",
+                  desc: "Yes. Separate hostels for boys and girls are available on campus if you book in advance. Meals and transport are included.",
+                  access: "OPEN TO ALL",
                   status: "OPEN"
                 }
               ]
@@ -676,37 +675,37 @@ export function initDossier() {
         {
           code: "SEC-09",
           title: "Sponsors",
-          subtitle: "INC-009 // SYNDICATE ALLIES",
-          codename: "SYNDICATE ALLIES",
-          threat: "CAT-2 // ALLIED",
-          statusWord: "ALLIED",
-          desc: "Industry leaders, cloud computing titans, and global hardware conglomerates fueling the PRAGYA 2027 ecosystem.",
+          subtitle: "OUR SPONSORS",
+          codename: "OUR SPONSORS",
+          threat: "PARTNERS",
+          statusWord: "PARTNERS",
+          desc: "The companies and partners who support PRAGYAA 2027.",
           subs: [
             {
-              name: "Syndicate Alliance Partner",
+              name: "Our Partners",
               tag: "PARTNERS",
-              timeOrSpecs: "TITLE & PLATINUM PATRONS",
-              secSpec: "GLOBAL TECH ECOSYSTEM",
-              summary: "Leading tech firms providing compute credits, hardware evaluation kits, cash bounties, and direct recruitment.",
+              timeOrSpecs: "TITLE & PLATINUM SPONSORS",
+              secSpec: "TECH COMPANIES",
+              summary: "Tech companies that provide cloud credits, hardware kits, prize money and job opportunities.",
               actionText: "BECOME A SPONSOR",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: COMPUTING & CLOUD INFRASTRUCTURE",
-                  tagChip: "TITLE PATRON",
-                  meta: "ALLIED ENTERPRISE",
-                  title: "Global Cloud & AI Compute Syndicate",
-                  desc: "Supplying GPU cluster credits, model fine-tuning compute, and developer API vouchers for all Hackathon participants.",
-                  access: "ACCESS: VERIFIED",
+                  badge: "// CLOUD & AI",
+                  tagChip: "TITLE SPONSOR",
+                  meta: "PARTNER",
+                  title: "Cloud & AI Partners",
+                  desc: "They give hackathon participants free cloud computing (GPU) credits and developer API access.",
+                  access: "PARTNER",
                   status: "CONFIRMED"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: HARDWARE & SENSOR TOOLING",
+                  badge: "// HARDWARE",
                   meta: "HARDWARE LABS",
-                  title: "Robotics Precision Components & 3D Prototyping",
-                  desc: "Providing high-torque brushless motors, ESCs, carbon sheets, and rapid additive manufacturing facilities inside the pit area.",
-                  access: "ACCESS: VERIFIED",
+                  title: "Robotics Parts & 3D Printing",
+                  desc: "They provide motors, speed controllers, carbon sheets and 3D printing near the RoboWars area.",
+                  access: "PARTNER",
                   status: "CONFIRMED"
                 }
               ]
@@ -716,37 +715,37 @@ export function initDossier() {
         {
           code: "SEC-10",
           title: "Guests",
-          subtitle: "INC-010 // KEYNOTE DIGNITARIES",
-          codename: "KEYNOTE DIGNITARY",
-          threat: "CAT-1 // DIGNITARY",
-          statusWord: "DIGNITARY",
-          desc: "Distinguished scientists, defense technologists, aerospace engineers, and visionaries addressing the convocation.",
+          subtitle: "GUEST SPEAKERS",
+          codename: "GUEST SPEAKERS",
+          threat: "TALKS",
+          statusWord: "TALKS",
+          desc: "Scientists, engineers and industry experts who will give talks at PRAGYAA 2027.",
           subs: [
             {
-              name: "Keynote Dignitaries",
-              tag: "DIGNITARIES",
-              timeOrSpecs: "PLENARY KEYNOTES & COLLOQUIA",
-              secSpec: "CONVOCATION STAGE",
-              summary: "National research directors and industry pioneers sharing frontier perspectives on aerospace and artificial intelligence.",
+              name: "Keynote Speakers",
+              tag: "SPEAKERS",
+              timeOrSpecs: "KEYNOTES & TALKS",
+              secSpec: "MAIN STAGE",
+              summary: "Research leaders and industry experts talking about aerospace and artificial intelligence.",
               actionText: "RESERVE SEAT",
               blocks: [
                 {
                   featured: true,
-                  badge: "// SPEC: PLENARY KEYNOTE",
-                  tagChip: "DEFENSE TECH",
-                  meta: "AUDITORIUM A // 10:00 IST",
-                  title: "Chief Aerospace & Autonomous Systems Scientist",
-                  desc: "Pioneering discourse on autonomous aerial interception, fly-by-wire fault recovery, and quantum encrypted satellite constellations.",
-                  access: "ACCESS: DELEGATES",
+                  badge: "// KEYNOTE",
+                  tagChip: "DEFENCE TECH",
+                  meta: "AUDITORIUM A — 10:00 AM",
+                  title: "Aerospace & Drone Scientist",
+                  desc: "A talk on self-flying aircraft, how planes recover from faults, and secure satellite communication.",
+                  access: "OPEN TO ALL",
                   status: "CONFIRMED"
                 },
                 {
                   featured: false,
-                  badge: "// SPEC: SPECIAL LECTURE",
-                  meta: "AUDITORIUM B // 15:00 IST",
-                  title: "Frontier Neuromorphic Silicon Architect",
-                  desc: "Deep exploration of sub-watt edge reasoning chips, bio-mimetic spike neural networks, and tactile sensor integration for advanced humanoid robotics.",
-                  access: "ACCESS: DELEGATES",
+                  badge: "// SPECIAL LECTURE",
+                  meta: "AUDITORIUM B — 3:00 PM",
+                  title: "AI Chip Designer",
+                  desc: "A talk on low-power AI chips, brain-inspired computing and touch sensors for humanoid robots.",
+                  access: "OPEN TO ALL",
                   status: "CONFIRMED"
                 }
               ]
@@ -767,9 +766,15 @@ export function initDossier() {
           name: sub.name,
           tag: sub.tag,
           timeOrSpecs: sub.timeOrSpecs,
-          secSpec: String(sectionTitle || '').toUpperCase(),
+          secSpec: sub.secSpec || String(sectionTitle || '').toUpperCase(),
           summary: sub.details,
           actionText: sub.actionText,
+          // events from src/events/EventData.jsx also carry these
+          tabTitle: sub.tabTitle,
+          tabSub: sub.tabSub,
+          blocks: sub.blocks,
+          regSlug: sub.regSlug,
+          regUrl: sub.regUrl,
         };
       }
       function dossierFromSite(siteItem) {
@@ -777,7 +782,7 @@ export function initDossier() {
           code: siteItem.code,
           title: siteItem.title,
           subtitle: siteItem.subtitle,
-          codename: (siteItem.subtitle || '').split('// ')[1] || siteItem.title,
+          codename: siteItem.subtitle || siteItem.title,
           threat: siteItem.threat || 'CONFIRMED',
           desc: siteItem.desc,
           subs: (siteItem.subs || []).map((sb) => siteSubToDossier(sb, siteItem.title)),
@@ -787,6 +792,20 @@ export function initDossier() {
       function dossierForLevel(levelKey) {
         const cfg = EVENT_LEVELS[levelKey];
         if (!cfg) return null;
+        // the level's events come straight from src/events/EventData.jsx
+        const levelEvents = cfg.category ? pickEvents(cfg.category) : [];
+        if (levelEvents.length) {
+          const label = cfg.label.toUpperCase();
+          return {
+            code: 'SEC-03',
+            title: cfg.label,
+            subtitle: `EVENTS // ${label}`,
+            codename: `EVENTS // ${label}`,
+            threat: `${levelEvents.length} EVENTS`,
+            desc: cfg.desc,
+            subs: levelEvents.map((ev) => siteSubToDossier(eventToSiteSub(ev, label), cfg.label)),
+          };
+        }
         const sections = cfg.sections
           .map((t) => ITEMS.find((it) => it.title === t))
           .filter(Boolean);
@@ -794,7 +813,7 @@ export function initDossier() {
         return {
           code: 'SEC-03',
           title: cfg.label,
-          subtitle: `INC-003 // EVENTS // ${cfg.label.toUpperCase()}`,
+          subtitle: `EVENTS // ${cfg.label.toUpperCase()}`,
           codename: `EVENTS // ${cfg.label.toUpperCase()}`,
           threat: `${sections.reduce((n, it) => n + (it.subs || []).length, 0)} EVENTS`,
           desc: cfg.desc,
@@ -931,12 +950,12 @@ export function initDossier() {
           const blocks = sub.blocks && sub.blocks.length ? sub.blocks : [
             {
               featured: true,
-              badge: `// SPEC: ${sub.timeOrSpecs || 'ACTIVE'}`,
-              tagChip: sub.tag || 'SPEC',
-              meta: sub.secSpec || 'SECURE NODE',
+              badge: `// ${sub.timeOrSpecs || 'DETAILS'}`,
+              tagChip: sub.tag || 'EVENT',
+              meta: sub.secSpec || '',
               title: sub.name,
-              desc: sub.summary || sub.details || 'Specification verified and monitored under Latverian protocol.',
-              access: 'ACCESS: LEVEL-01',
+              desc: sub.summary || sub.details || 'More details will be announced soon.',
+              access: 'OPEN TO ALL',
               status: 'CONFIRMED'
             }
           ];
@@ -951,11 +970,11 @@ export function initDossier() {
               card.innerHTML = `
                 <div class="dz2-card-row1">
                   <div class="dz2-card-left">
-                    <span class="dz2-spec-badge">${blk.badge || '// SPEC: FAQ'}</span>
-                    <span class="dz2-card-meta">${blk.meta || 'QUERY'}</span>
+                    <span class="dz2-spec-badge">${blk.badge || '// FAQ'}</span>
+                    <span class="dz2-card-meta">${blk.meta || 'FAQ'}</span>
                   </div>
                   <div class="dz2-card-right">
-                    <span class="dz2-access-lvl">${blk.access || 'ACCESS: PUBLIC'}</span>
+                    <span class="dz2-access-lvl">${blk.access || 'OPEN TO ALL'}</span>
                     <span class="dz2-card-status">${blk.status || 'OPEN'}</span>
                   </div>
                 </div>
@@ -981,12 +1000,12 @@ export function initDossier() {
               card.innerHTML = `
                 <div class="dz2-card-row1">
                   <div class="dz2-card-left">
-                    <span class="dz2-spec-badge">${blk.badge || `// SPEC: ${sub.timeOrSpecs}`}</span>
-                    <span class="dz2-card-meta">${blk.meta || 'STAGING ZONE'}</span>
+                    <span class="dz2-spec-badge">${blk.badge || `// ${sub.timeOrSpecs}`}</span>
+                    <span class="dz2-card-meta">${blk.meta || ''}</span>
                     ${blk.tagChip ? `<span class="dz2-tag-chip">${blk.tagChip}</span>` : ''}
                   </div>
                   <div class="dz2-card-right">
-                    <span class="dz2-access-lvl">${blk.access || 'ACCESS: LEVEL-01'}</span>
+                    <span class="dz2-access-lvl">${blk.access || ''}</span>
                     <span class="dz2-card-status ${blk.status === 'RESTRICTED' || blk.status === 'SEATS RESTRICTED' ? 'restricted' : ''}">${blk.status || 'CONFIRMED'}</span>
                   </div>
                 </div>
@@ -1019,7 +1038,7 @@ export function initDossier() {
           const s = item.subs[idx];
           const statusEl = tab.querySelector('.dz2-tab-status');
           if (statusEl) {
-            statusEl.textContent = `[ ${isActive ? 'ACTIVE VECTOR' : (s.tabStatus || 'STANDBY')} ]`;
+            statusEl.textContent = `[ ${isActive ? 'SELECTED' : (s.tabStatus || 'VIEW')} ]`;
           }
           const dotEl = tab.querySelector('.dz2-tab-dot');
           if (dotEl) {
@@ -1036,7 +1055,7 @@ export function initDossier() {
 
         // Update Intel Specification header chip
         const detailTag = document.getElementById('litDetailTag');
-        if (detailTag) detailTag.textContent = sub.intelChip ? sub.intelChip : `${sub.tag || 'OPENING'} // ACTIVE`;
+        if (detailTag) detailTag.textContent = sub.intelChip ? sub.intelChip : (sub.tag || 'DETAILS');
 
         // Update Sub Headline & Spec Pill
         const detailName = document.getElementById('litDetailName');
@@ -1046,7 +1065,7 @@ export function initDossier() {
         if (detailSpecsText) typeSpecText(detailSpecsText, sub.timeOrSpecs);
 
         const detailSpecsSec = document.getElementById('litDetailSpecsSec');
-        if (detailSpecsSec) detailSpecsSec.textContent = sub.secSpec || sub.tag || 'SECTOR SECURE';
+        if (detailSpecsSec) detailSpecsSec.textContent = sub.secSpec || sub.tag || '';
 
         // Update action links in utilities row
         const utilLinksContainer = document.getElementById('litUtilLinks');
@@ -1059,18 +1078,14 @@ export function initDossier() {
             utilLinksContainer.innerHTML = `
               <button class="dz2-util-btn" id="litActionBtn">
                 <span class="dz2-green-bullet">■</span>
-                <span id="litActionBtnText">${sub.actionText || 'TRANSMIT WARNING TO AVENGERS'}</span>
+                <span id="litActionBtnText">${sub.actionText || 'MORE DETAILS SOON'}</span>
               </button>
-              <span class="dz2-util-sep"></span>
-              <a href="#rules" class="dz2-util-link"><span class="dz2-green-bullet">■</span> PROTOCOL RULES</a>
-              <span class="dz2-util-sep"></span>
-              <a href="#telemetry" class="dz2-util-link"><span class="dz2-green-bullet">■</span> SATELLITE TELEMETRY</a>
-            `;
+              <span class="dz2-util-sep"></span>`;
           }
         }
 
         // Registrable events: point the action button at the real registration page.
-        applyRegistrationTarget(sub.name);
+        applyRegistrationTarget(sub.name, sub.regSlug, sub.regUrl);
 
         // Decrypt the sub-section heading, category chips and CTA
         const revealBase = encryptBase;
@@ -1125,7 +1140,7 @@ export function initDossier() {
         } else {
           if (selectorEl) selectorEl.style.display = 'flex';
           if (scrubberWrap) scrubberWrap.style.display = 'flex';
-          if (phaseCount) phaseCount.textContent = `${subsCount} PHASES REGISTERED`;
+          if (phaseCount) phaseCount.textContent = `${subsCount} OPTIONS`;
         }
 
         if (subList) {
@@ -1140,7 +1155,7 @@ export function initDossier() {
               btn.setAttribute('aria-selected', sIdx === 0 ? 'true' : 'false');
               btn.innerHTML = `
                 <div class="dz2-tab-top">
-                  <span class="dz2-tab-status">[ ${sIdx === 0 ? 'ACTIVE VECTOR' : (sub.tabStatus || 'STANDBY')} ]</span>
+                  <span class="dz2-tab-status">[ ${sIdx === 0 ? 'SELECTED' : (sub.tabStatus || 'VIEW')} ]</span>
                   <span class="dz2-tab-dot">${sIdx === 0 ? '◆' : '•'}</span>
                 </div>
                 <div class="dz2-tab-title">${sub.tabTitle || `${sub.tag} // ${sub.name.split('//')[0].trim()}`}</div>
@@ -1230,7 +1245,7 @@ export function initDossier() {
             btn.dataset.busy = '1';
             // data-enc-text holds the real label if it is mid-decrypt
             const orig = textEl.dataset.encText || textEl.textContent;
-            textEl.textContent = 'ACCESS GRANTED // TRANSMISSION SENT';
+            textEl.textContent = 'MORE DETAILS COMING SOON';
             setTimeout(() => {
               textEl.textContent = orig;
               delete btn.dataset.busy;

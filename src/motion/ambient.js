@@ -3,6 +3,10 @@
 // existing code does not touch (CSS `translate` via variables, opacity,
 // clip-path), so they compose with the site's own transforms.
 import { gsap, hasFinePointer, prefersReducedMotion, onBodyClass, trackPointer } from './core';
+// Dev only: this module starts global listeners/animations once. Letting a hot update reach
+// App.jsx would start a second copy in the open tab (duplicated, garbled text), so accept
+// the update here and reload the page instead (hot.decline() is a no-op in current Vite).
+if (import.meta.hot) import.meta.hot.accept(() => window.location.reload());
 
 /* ---------- Magnetic buttons ---------- */
 const MAGNETIC = [

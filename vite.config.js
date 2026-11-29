@@ -17,14 +17,21 @@ export default defineConfig(() => {
       },
     },
     build: {
-      // Entry pages: the main site, registration (register.html), core team (team.html)
-      // and Junior Scientist (junior-scientist.html).
+      // Entry pages: the main site, registration (register.html), core team (team.html),
+      // Junior Scientist (junior-scientist.html) and all events (events.html).
       rollupOptions: {
         input: {
           main: path.resolve(import.meta.dirname, 'index.html'),
           register: path.resolve(import.meta.dirname, 'register.html'),
           team: path.resolve(import.meta.dirname, 'team.html'),
           juniorScientist: path.resolve(import.meta.dirname, 'junior-scientist.html'),
+          events: path.resolve(import.meta.dirname, 'events.html'),
+          eventure: path.resolve(import.meta.dirname, 'eventure.html'),
+          schedule: path.resolve(import.meta.dirname, 'schedule.html'),
+          sponsors: path.resolve(import.meta.dirname, 'sponsors.html'),
+          faq: path.resolve(import.meta.dirname, 'faq.html'),
+          guests: path.resolve(import.meta.dirname, 'guests.html'),
+          about: path.resolve(import.meta.dirname, 'about.html'),
         },
       },
     },

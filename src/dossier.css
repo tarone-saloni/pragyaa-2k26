@@ -1202,3 +1202,59 @@
     padding: 8px 6px;
   }
 }
+/* ---- Action strip: the main button (REGISTER NOW) sits in the centre ---- */
+#lit .dz2-utilities-row {
+  justify-content: center;
+}
+#lit .dz2-util-links {
+  width: 100%;
+  justify-content: center;
+}
+#lit .dz2-util-btn,
+#lit .dz2-util-link {
+  justify-content: center;
+}
+/* registrable event: a bigger, centred primary button */
+#lit .dz2-util-btn[data-reg-slug] {
+  min-height: 46px;
+  padding: 12px 38px;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  #lit .dz2-utilities-row {
+    align-items: center;
+  }
+  #lit .dz2-util-link,
+  #lit .dz2-util-btn {
+    justify-content: center;
+    text-align: center;
+  }
+  #lit .dz2-util-btn[data-reg-slug] {
+    width: 100%;
+    max-width: 360px;
+    justify-self: center;
+  }
+}
+
+/* events with their own registration link (EventData.jsx registerLink) get the same primary button */
+#lit .dz2-utilities-row:has(#litActionBtn[data-reg-url]) {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  background: linear-gradient(180deg, rgba(5, 6, 7, 0) 0, rgba(5, 6, 7, 0.96) 28%, #050607 100%);
+  border-top: 1px solid rgba(0, 255, 136, 0.25);
+}
+#lit .dz2-util-btn[data-reg-url] {
+  min-height: 46px;
+  padding: 12px 38px;
+  font-size: 13px;
+  background: var(--emerald, #00ff88);
+  border-color: var(--emerald, #00ff88);
+  color: #021a0e;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  box-shadow: 0 0 14px rgba(0, 255, 136, 0.35);
+}

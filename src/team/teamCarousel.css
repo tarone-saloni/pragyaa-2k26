@@ -1,0 +1,333 @@
+/* ==========================================================================
+   TEAM CAROUSEL (TeamPage.jsx). Shell (background, top bar, title, divider)
+   from team.css; the decrypt-pending class from src/events/events.css.
+   ========================================================================== */
+
+.tc-page {
+  --tc-neon: #00ff88;
+  --tc-steel: #8a99a8;
+  --tc-line: rgba(196, 224, 238, 0.16);
+  --tc-card-w: clamp(240px, 26vw, 400px);
+  --tc-card-h: calc(var(--tc-card-w) * 0.56);
+  --tc-step: calc(var(--tc-card-h) * 0.52);
+  padding-bottom: clamp(40px, 8vh, 80px);
+}
+
+.tc-page .tm-title {
+  text-align: center;
+}
+
+.tc-subtitle {
+  margin: clamp(12px, 2vh, 20px) 0 0;
+  color: #c3ccd6;
+  font: 500 clamp(11px, 1.2vw, 15px)/1.5 'JetBrains Mono', monospace;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* ---------- committee tabs ---------- */
+.tc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 clamp(20px, 4vh, 40px);
+}
+.tc-tab {
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1px solid var(--tc-line);
+  border-radius: 999px;
+  background: rgba(10, 14, 18, 0.85);
+  color: #c3ccd6;
+  font: 600 12px/1 'JetBrains Mono', monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.tc-tab:hover,
+.tc-tab:focus-visible {
+  border-color: var(--tc-neon);
+  color: var(--tc-neon);
+  outline: none;
+}
+.tc-tab.is-active {
+  background: var(--tc-neon);
+  border-color: var(--tc-neon);
+  color: #021a0e;
+  box-shadow: 0 0 18px rgba(0, 255, 136, 0.35);
+}
+
+/* ---------- stage: carousel + info ---------- */
+.tc-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+}
+
+.tc-carousel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* tall enough for the whole stack: the centre card plus two neighbours each way */
+  height: calc(var(--tc-card-h) + var(--tc-step) * 4.2);
+  perspective: 1200px;
+}
+.tc-track {
+  position: relative;
+  width: var(--tc-card-w);
+  height: var(--tc-card-h);
+  transform-style: preserve-3d;
+}
+
+.tc-card {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--tc-line);
+  border-radius: 18px;
+  background: #0b1014;
+  cursor: pointer;
+  transition: transform 0.7s cubic-bezier(.22, .61, .36, 1), opacity 0.7s ease, filter 0.7s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+.tc-card:focus-visible {
+  outline: 2px solid var(--tc-neon);
+  outline-offset: 3px;
+}
+.tc-card--center {
+  z-index: 10;
+  transform: scale(1.08);
+  border: 2px solid rgba(0, 255, 136, 0.6);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6), 0 0 26px rgba(0, 255, 136, 0.25);
+}
+.tc-card--up-1,
+.tc-card--down-1 {
+  z-index: 5;
+  opacity: 0.88;
+  filter: grayscale(1) brightness(0.8);
+}
+.tc-card--up-1   { transform: translateY(calc(var(--tc-step) * -1)) scale(0.88); }
+.tc-card--down-1 { transform: translateY(var(--tc-step)) scale(0.88); }
+.tc-card--up-2,
+.tc-card--down-2 {
+  z-index: 1;
+  opacity: 0.6;
+  filter: grayscale(1) brightness(0.65);
+}
+.tc-card--up-2   { transform: translateY(calc(var(--tc-step) * -1.85)) scale(0.74); }
+.tc-card--down-2 { transform: translateY(calc(var(--tc-step) * 1.85)) scale(0.74); }
+.tc-card--hidden {
+  z-index: 0;
+  opacity: 0;
+  transform: scale(0.4);
+  pointer-events: none;
+}
+
+.tc-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tc-photo-ph {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 40%, rgba(0, 255, 136, 0.1), transparent 70%),
+    linear-gradient(180deg, #121a17, #080c0a);
+}
+.tc-photo-ph svg {
+  width: clamp(44px, 5vw, 64px);
+  height: clamp(44px, 5vw, 64px);
+  fill: none;
+  stroke: var(--tc-neon);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+.tc-photo-ph span {
+  color: var(--tc-steel);
+  font: 600 10px/1 'JetBrains Mono', monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* ---------- info column ---------- */
+.tc-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(16px, 3vh, 28px);
+  text-align: center;
+}
+.tc-committee h2 {
+  margin: 0;
+  font: 800 clamp(22px, 3vw, 40px)/1.15 'Orbitron', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 0%, #e3e9ee 45%, #9aa8b5 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.tc-arrows {
+  display: flex;
+  gap: 14px;
+}
+.tc-arrow {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgba(0, 255, 136, 0.45);
+  border-radius: 50%;
+  background: rgba(10, 14, 18, 0.85);
+  color: var(--tc-neon);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+.tc-arrow svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tc-arrow:hover,
+.tc-arrow:focus-visible {
+  background: var(--tc-neon);
+  color: #021a0e;
+  box-shadow: 0 0 16px rgba(0, 255, 136, 0.4);
+  outline: none;
+}
+.tc-arrow:active {
+  transform: scale(0.94);
+}
+
+.tc-member {
+  transition: opacity 0.25s ease;
+}
+.tc-member.is-fading {
+  opacity: 0;
+}
+.tc-name {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 8px;
+  color: var(--tc-neon);
+  font: 800 clamp(20px, 2.6vw, 34px)/1.2 'Orbitron', sans-serif;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 18px rgba(0, 255, 136, 0.35);
+}
+/* the two short lines either side of the name */
+.tc-name::before,
+.tc-name::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: clamp(18px, 3vw, 48px);
+  height: 2px;
+  background: var(--tc-neon);
+  box-shadow: 0 0 8px var(--tc-neon);
+}
+.tc-name::before { right: calc(100% + 14px); }
+.tc-name::after  { left: calc(100% + 14px); }
+.tc-role {
+  margin: 0;
+  color: #c3ccd6;
+  font: 500 clamp(12px, 1.2vw, 16px)/1.4 'JetBrains Mono', monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.tc-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.tc-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 255, 136, 0.22);
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.tc-dot:hover,
+.tc-dot:focus-visible {
+  background: rgba(0, 255, 136, 0.5);
+  outline: none;
+}
+.tc-dot.is-active {
+  background: var(--tc-neon);
+  transform: scale(1.25);
+  box-shadow: 0 0 10px rgba(0, 255, 136, 0.6);
+}
+
+.tc-hint {
+  margin: 0;
+  color: var(--tc-steel);
+  font: 500 11px/1.4 'JetBrains Mono', monospace;
+  letter-spacing: 0.08em;
+}
+
+.tc-mobile-only { display: none; }
+
+/* ---------- phones / tablets: stack, arrows above and below the cards ---------- */
+@media (max-width: 900px) {
+  .tc-page {
+    --tc-card-w: min(78vw, 360px);
+    --tc-step: calc(var(--tc-card-h) * 0.5);
+  }
+  .tc-stage {
+    grid-template-columns: 1fr;
+  }
+  .tc-carousel {
+    height: calc(var(--tc-card-h) + var(--tc-step) * 2.2 + 120px);
+  }
+  .tc-mobile-only { display: grid; }
+  .tc-desktop-only { display: none; }
+  .tc-arrow--up,
+  .tc-arrow--down {
+    position: absolute;
+    left: 50%;
+    z-index: 20;
+    translate: -50% 0;
+    width: 44px;
+    height: 44px;
+  }
+  .tc-arrow--up { top: 0; }
+  .tc-arrow--down { bottom: 0; }
+  /* only one neighbour each side fits comfortably on a phone */
+  .tc-card--up-2,
+  .tc-card--down-2 {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .tc-tab {
+    padding: 0 14px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-card,
+  .tc-member,
+  .tc-dot { transition: none; }
+}

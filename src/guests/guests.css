@@ -1,0 +1,313 @@
+/* ==========================================================================
+   GUESTS PAGE (guests.html). Shell (background, top bar, title, divider) from
+   src/team/team.css; the decrypt-pending class from src/events/events.css.
+   ========================================================================== */
+
+.gs-page {
+  --gs-neon: #00ff88;
+  --gs-steel: #8a99a8;
+  --gs-line: rgba(196, 224, 238, 0.16);
+  padding-bottom: clamp(48px, 8vh, 96px);
+}
+
+.gs-page .tm-title {
+  font-size: clamp(28px, 5vw, 64px);
+  text-align: center;
+}
+.gs-intro {
+  max-width: 680px;
+  margin: clamp(12px, 2vh, 20px) auto 0;
+  color: #c3ccd6;
+  font: 500 clamp(12px, 1.2vw, 15px)/1.6 'JetBrains Mono', monospace;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.gs-upcoming {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 8px 18px;
+  border: 1px solid rgba(0, 255, 136, 0.35);
+  border-radius: 999px;
+  background: rgba(0, 255, 136, 0.06);
+  color: var(--gs-neon);
+  font: 600 12px/1.4 'JetBrains Mono', monospace;
+  letter-spacing: 0.06em;
+}
+.gs-upcoming span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gs-neon);
+  box-shadow: 0 0 8px var(--gs-neon);
+}
+
+/* ---------- photo + placeholder ---------- */
+.gs-featured-photo img,
+.gs-card-photo img {
+  object-position: center 20%;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gs-photo-ph {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 40%, rgba(0, 255, 136, 0.1), transparent 70%),
+    linear-gradient(180deg, #121a17, #080c0a);
+}
+.gs-photo-ph svg {
+  width: clamp(48px, 6vw, 80px);
+  height: clamp(48px, 6vw, 80px);
+  fill: none;
+  stroke: var(--gs-neon);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+.gs-photo-ph span {
+  color: var(--gs-steel);
+  font: 600 10px/1 'JetBrains Mono', monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* ---------- featured guest ---------- */
+.gs-featured {
+  max-width: 1080px;
+  margin: 0 auto clamp(48px, 8vh, 80px);
+  overflow: hidden;
+  border: 1px solid rgba(0, 255, 136, 0.35);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse 70% 60% at 30% 0%, rgba(0, 255, 136, 0.08), transparent 70%),
+    rgba(10, 14, 18, 0.82);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+.gs-featured-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px clamp(18px, 3vw, 28px);
+  border-bottom: 1px solid rgba(0, 255, 136, 0.25);
+  background: rgba(0, 255, 136, 0.05);
+}
+.gs-featured-head svg,
+.gs-card-year svg {
+  fill: none;
+  stroke: var(--gs-neon);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gs-featured-head svg {
+  width: 22px;
+  height: 22px;
+}
+.gs-featured-head h2 {
+  margin: 0;
+  color: #fff;
+  font: 700 clamp(13px, 1.4vw, 17px)/1.3 'JetBrains Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.gs-featured-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 52px);
+  padding: clamp(22px, 4vw, 48px);
+}
+.gs-featured-media {
+  position: relative;
+}
+.gs-featured-photo {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--gs-line);
+  border-radius: 14px;
+}
+.gs-year-badge {
+  position: absolute;
+  right: -10px;
+  bottom: -12px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: var(--gs-neon);
+  color: #021a0e;
+  box-shadow: 0 0 18px rgba(0, 255, 136, 0.35);
+}
+.gs-year-badge small {
+  font: 600 10px/1.2 'JetBrains Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.gs-year-badge b {
+  font: 800 22px/1.1 'Orbitron', sans-serif;
+}
+
+.gs-featured-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.gs-featured-title {
+  margin: 0;
+  color: var(--gs-neon);
+  font: 600 13px/1.4 'JetBrains Mono', monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.gs-featured-name {
+  margin: 0;
+  color: #fff;
+  font: 800 clamp(26px, 3.4vw, 44px)/1.15 'Orbitron', sans-serif;
+  letter-spacing: 0.03em;
+}
+.gs-featured-designation {
+  margin: 0;
+  color: #b9f5d6;
+  font: 600 clamp(14px, 1.4vw, 18px)/1.45 'JetBrains Mono', monospace;
+}
+.gs-featured-desc {
+  margin: 0;
+  color: #c3ccd6;
+  font: 400 clamp(13px, 1.2vw, 15px)/1.75 'JetBrains Mono', monospace;
+}
+.gs-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.gs-facts div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 16px;
+  border: 1px solid var(--gs-line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.gs-facts small {
+  color: var(--gs-neon);
+  font: 600 10px/1 'JetBrains Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.gs-facts b {
+  color: #fff;
+  font: 700 15px/1.2 'JetBrains Mono', monospace;
+}
+
+/* ---------- previous guests ---------- */
+.gs-prev-head {
+  margin-bottom: clamp(20px, 3vh, 32px);
+  text-align: center;
+}
+.gs-prev-head h2 {
+  margin: 0 0 8px;
+  font: 800 clamp(18px, 2.6vw, 32px)/1.2 'Orbitron', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 0%, #e3e9ee 45%, #9aa8b5 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.gs-prev-head p {
+  margin: 0;
+  color: #c3ccd6;
+  font: 400 14px/1.6 'JetBrains Mono', monospace;
+}
+.gs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: clamp(14px, 2vw, 24px);
+}
+.gs-card {
+  overflow: hidden;
+  border: 1px solid var(--gs-line);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 40%),
+    rgba(10, 14, 18, 0.8);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.gs-card:hover {
+  border-color: rgba(0, 255, 136, 0.5);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 22px rgba(0, 255, 136, 0.12);
+}
+.gs-card-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.gs-card-photo {
+  width: 100%;
+  height: 100%;
+}
+.gs-card-photo img {
+  transition: transform 0.5s ease;
+}
+.gs-card:hover .gs-card-photo img {
+  transform: scale(1.05);
+}
+.gs-card-year {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--gs-neon);
+  color: #021a0e;
+  font: 800 13px/1 'JetBrains Mono', monospace;
+  box-shadow: 0 0 14px rgba(0, 255, 136, 0.35);
+}
+.gs-card-year svg {
+  width: 14px;
+  height: 14px;
+  stroke: #021a0e;
+}
+.gs-card-info {
+  padding: clamp(14px, 2vw, 22px);
+}
+.gs-card-name {
+  margin: 0 0 6px;
+  color: #fff;
+  font: 700 clamp(16px, 1.6vw, 20px)/1.3 'Orbitron', sans-serif;
+}
+.gs-card-info p {
+  margin: 0;
+  color: #b9f5d6;
+  font: 500 13px/1.5 'JetBrains Mono', monospace;
+}
+
+@media (max-width: 760px) {
+  .gs-featured-body {
+    grid-template-columns: 1fr;
+  }
+  .gs-featured-media {
+    max-width: 360px;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-card,
+  .gs-card-photo img { transition: none; transform: none; }
+}

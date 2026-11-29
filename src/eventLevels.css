@@ -65,3 +65,8 @@ body.evlevels .ev-flyout {
 @media (prefers-reduced-motion: reduce) {
   .ev-flyout, body.evlevels .ev-flyout, .ev-flyout-item { transition: none; }
 }
+
+/* "All Events": a link to events.html, styled like the level buttons with an emerald label */
+a.ev-flyout-item { text-decoration: none; box-sizing: border-box; }
+.ev-flyout-item--all span { color: #00ff88; }
+.ev-flyout-item--all span::after { content: " →"; }

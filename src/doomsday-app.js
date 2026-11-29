@@ -1,7 +1,12 @@
 import { initBilateralSmokeSimulation } from './doomsday-smoke';
 import { initIntroCinematic } from './motion/introMotion';
 import { applyRegistrationTarget, handleRegisterClick } from './registration/eventMap';
-import { EVENT_LEVELS, EVENT_LEVEL_ORDER } from './eventLevels';
+import { EVENT_LEVELS, EVENT_LEVEL_ORDER, ALL_EVENTS_LINK } from './eventLevels';
+import { pickEvents, eventToSiteSub } from './events/eventUtils';
+// Dev only: this module starts global listeners/animations once. Letting a hot update reach
+// App.jsx would start a second copy in the open tab (duplicated, garbled text), so accept
+// the update here and reload the page instead (hot.decline() is a no-op in current Vite).
+if (import.meta.hot) import.meta.hot.accept(() => window.location.reload());
 const CDN = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/";
 export const HAND = {
     IMG_AR: 16 / 9, // 1.7778 for broad widescreen desktop coverage
@@ -20,199 +25,186 @@ export const ITEMS = [
     {
         code: "SEC-01",
         title: "Junior Scientist",
-        subtitle: "INC-001 // INNOVATION EXPO",
-        desc: "Igniting next-generation intellect before timeline collapse. School students from across the country exhibit quantum models, automated rovers, and breakthrough bio-mechanical proofs under Doctor Doom's scrutiny.",
+        subtitle: "SCHOOL SCIENCE EXPO",
+        desc: "A science and robotics expo for school students. Students from across the country show their science models, robots and gliders, and the best projects win prizes.",
         id: "hf_20260922_194349_26ffdbfd-ac5e-49e9-a07d-c06d3f7cb4cb",
-        threat: "CAT-3 // STABLE",
+        threat: "FOR SCHOOL STUDENTS",
         tip: "Where young minds ignite",
         blurb: "Highlights, past memories and everything for the junior innovators.",
         chips: ["EXPO", "ROBOTICS", "AVIONICS"],
         subs: [
-            { name: "Quantum Sparks Exhibition", tag: "EXPO", timeOrSpecs: "DAY 01   10:00 - 16:00 IST   MAIN HANGAR", details: "Middle and high school prodigies present working models spanning renewable energy, automation, and applied physics. Judged by senior Latverian researchers.", actionText: "REGISTER PROTO-UNIT" },
-            { name: "Robo-Junior Arena", tag: "ROBOTICS", timeOrSpecs: "DAY 02   11:30 - 15:00 IST   SECTOR B", details: "Autonomous obstacle navigators and line-follower bots designed and deployed by young engineers under 16 years of age.", actionText: "ENTER ROBOT" },
-            { name: "Aero-Glider Design Challenge", tag: "AVIONICS", timeOrSpecs: "DAY 02   14:00 - 17:30 IST   AIR STRIP", details: "Aerodynamic glider fabrication using balsa wood and carbon composite. Flight duration and stability determine victory.", actionText: "SUBMIT BLUEPRINT" }
+            { name: "Quantum Sparks Exhibition", tag: "EXPO", timeOrSpecs: "DAY 1   10:00 AM - 4:00 PM   MAIN HALL", details: "Middle and high school students present working science models on renewable energy, automation and physics. Judged by experienced researchers.", actionText: "REGISTER" },
+            { name: "Robo-Junior Arena", tag: "ROBOTICS", timeOrSpecs: "DAY 2   11:30 AM - 3:00 PM   HALL B", details: "Line-follower and obstacle-avoiding robots built by students under 16.", actionText: "REGISTER" },
+            { name: "Aero-Glider Design Challenge", tag: "GLIDERS", timeOrSpecs: "DAY 2   2:00 PM - 5:30 PM   OPEN GROUND", details: "Build a glider from balsa wood. The glider that flies the longest and most steadily wins.", actionText: "REGISTER" }
         ]
     },
     {
         code: "SEC-02",
         title: "About",
-        subtitle: "INC-002 // SYMPOSIUM CODEX",
-        desc: "PRAGYAA 2027 is SGGS IE&T's flagship national technical symposium, re-engineered as an incursion battleground where code, steel, and intellect forge the future of the multiverse.",
+        subtitle: "ABOUT THE FESTIVAL",
+        desc: "PRAGYAA 2027 is the national technical festival of SGGS IE&T, Nanded: three days of competitions, workshops, talks and fun where students code, build and create together.",
         id: "hf_20260922_194350_5546ea3d-6336-42c7-a59f-06165c5802be",
         img: "/sphere/aboutUs.png",
-        threat: "CAT-1 // ARCHIVE",
+        threat: "40+ YEARS",
         tip: "The mission behind Pragya",
         blurb: "Our mission, vision and values.",
         chips: ["LEGACY", "MISSION", "ACADEMIA"],
         subs: [
-            { name: "The Festival Legacy", tag: "LEGACY", timeOrSpecs: "EST. 1981   NANDED, MAHARASHTRA", details: "Over four decades of engineering supremacy. PRAGYA convenes thousands of innovators across 40+ engineering institutes annually.", actionText: "READ CHRONICLES" },
-            { name: "The Doomsday Protocol", tag: "MISSION", timeOrSpecs: "TIMELINE RE-WRITING INITIATIVE", details: "In a fragmented multiverse of technologies, PRAGYA 2027 unites AI, robotics, cyber-warfare, and sustainable design under one imperial command.", actionText: "VIEW DIRECTIVE" },
-            { name: "Host Institute // SGGSIE&T", tag: "ACADEMIA", timeOrSpecs: "SGGS CAMPUS   46 ACRE AUTONOMOUS ZONE", details: "Shri Guru Gobind Singhji Institute of Engineering & Technology   premier autonomous engineering institute known for research and world-class alumni.", actionText: "CAMPUS PORTAL" }
+            { name: "The Festival Legacy", tag: "HISTORY", timeOrSpecs: "SINCE 1981   NANDED, MAHARASHTRA", details: "For over 40 years PRAGYA has brought together thousands of students from more than 40 engineering colleges every year.", actionText: "READ MORE" },
+            { name: "This Year's Theme", tag: "THEME", timeOrSpecs: "AVENGERS: DOOMSDAY", details: "This year the festival takes its look from Avengers: Doomsday, and brings AI, robotics, coding and design together in one place.", actionText: "READ MORE" },
+            { name: "Host Institute: SGGS IE&T", tag: "INSTITUTE", timeOrSpecs: "SGGS CAMPUS   46-ACRE CAMPUS", details: "Shri Guru Gobind Singhji Institute of Engineering & Technology, Nanded: a leading autonomous engineering institute known for its research and alumni.", actionText: "VISIT WEBSITE" }
         ]
     },
     {
         code: "SEC-03",
         title: "Events",
-        subtitle: "INC-003 // WARFARE & ARENAS",
-        desc: "Combat zones across software, mechanical warfare, avionics, and quantum cryptography. High-stakes competition with massive bounty pools and national glory.",
+        subtitle: "TECHNICAL COMPETITIONS",
+        desc: "Competitions in robotics, coding, drones and more, with big cash prizes. Pick an event to see the details and register.",
         id: "hf_20260922_194349_b4533691-cb49-41d4-b56c-51f0fdcbe250",
         img: "/sphere/events.png",
-        threat: "CAT-5 // HOSTILE",
+        threat: "COMPETITIONS",
         tip: "Compete. Create. Conquer.",
         blurb: "Flagship, departmental and creative events. Rulebook inside.",
-        chips: ["WARFARE", "CYBER", "ALGO"],
+        chips: ["ROBOTICS", "CODING", "DRONES"],
         subs: [
-            { name: "RoboWars // Heavyweight", tag: "WARFARE", timeOrSpecs: "60KG CLASS   STEEL CAGE   BOUNTY: ₹75,000", details: "Armor-crushing pneumatic flippers, hardened carbide spinning blades, and tracked destroyers battle in bulletproof Lexan containment.", actionText: "DEPLOY COMBAT BOT" },
-            { name: "Incursion Hackathon 36H", tag: "CYBER", timeOrSpecs: "36 HOURS NON-STOP   BOUNTY: ₹1,00,000", details: "Build production-grade solutions tackling AI security, decentralized infrastructure, or disaster telemetry under extreme time pressure.", actionText: "REGISTER TEAM" },
-            { name: "Code Blitz // Algo Wars", tag: "ALGORITHMS", timeOrSpecs: "SPEED CODING   3 ROUNDS   ALL RUNTIMES", details: "Competitive algorithmic programming contest testing raw speed, time complexity, and distributed system puzzles.", actionText: "ENTER ARENA" },
-            { name: "Drone Racing League", tag: "FPV", timeOrSpecs: "MICRO-FPV OBSTACLE CIRCUIT   NIGHT RUN", details: "High-speed multi-rotor obstacle navigation through LED gates at speeds up to 120 km/h.", actionText: "REGISTER PILOT" }
+            { name: "RoboWars (60 kg)", tag: "ROBOTICS", timeOrSpecs: "60 KG ROBOTS   SAFE ARENA   PRIZE: ₹75,000", details: "Build a 60 kg fighting robot and battle other robots inside a safe, enclosed arena.", actionText: "REGISTER" },
+            { name: "36-Hour Hackathon", tag: "CODING", timeOrSpecs: "36 HOURS NON-STOP   PRIZE: ₹1,00,000", details: "Work in a team for 36 hours to build a working solution to a real problem in AI, security or disaster management.", actionText: "REGISTER" },
+            { name: "Code Blitz (Coding Contest)", tag: "CODING", timeOrSpecs: "SPEED CODING   3 ROUNDS   ANY LANGUAGE", details: "A competitive programming contest. Solve problems quickly and correctly to move up the leaderboard.", actionText: "REGISTER" },
+            { name: "Drone Racing League", tag: "DRONES", timeOrSpecs: "FPV DRONE RACE   NIGHT RACE", details: "Fly your drone at high speed through a course of lit-up gates. The fastest clean run wins.", actionText: "REGISTER" }
         ]
     },
     {
         code: "SEC-04",
         title: "Team",
-        subtitle: "INC-004 // CORE DIRECTORATE",
-        desc: "The high council executing the festival protocols. Engineers, coordinators, and directors maintaining timeline integrity across all sectors.",
+        subtitle: "ORGANISING TEAM",
+        desc: "The students and faculty who organise PRAGYAA 2027: the coordinators, the technical team and the hospitality team.",
         id: "hf_20260922_194349_e588abd3-1bfa-4918-894f-05632cc51ccc",
         img: "/sphere/team.png",
-        threat: "CAT-2 // COMMAND",
+        threat: "CONTACT US",
         tip: "The council behind the chaos",
         blurb: "Secretaries, coordinators and the web committee.",
-        chips: ["DIRECTORATE", "CORE DEV", "LOGISTICS"],
+        chips: ["COORDINATORS", "TECH TEAM", "OPERATIONS"],
         subs: [
-            { name: "Festival Convenors", tag: "DIRECTORATE", timeOrSpecs: "EXECUTIVE DIRECTORS   STRATEGIC OPS", details: "Overseeing institutional governance, external liaisons, budget allocation, and festival-wide deployment vectors.", actionText: "CONTACT CONVENORS" },
-            { name: "Technical Directorate", tag: "CORE ENGINES", timeOrSpecs: "SYSTEM ARCHITECTURE & ARENAS", details: "Architects of the 3D incursion portal, network grid, digital registration servers, and telemetry nodes.", actionText: "DEV LOGS" },
-            { name: "Logistics & Public Relations", tag: "OPERATIONS", timeOrSpecs: "CAMPUS PROTOCOLS & HOSPITALITY", details: "Handling nationwide delegate escorts, accommodation, sound/light staging, and media broadcast units.", actionText: "CONTACT DISPATCH" }
+            { name: "Festival Convenors", tag: "COORDINATORS", timeOrSpecs: "FESTIVAL LEADS", details: "They plan and run the festival, manage the budget and work with other colleges and partners.", actionText: "CONTACT" },
+            { name: "Technical Team", tag: "TECH TEAM", timeOrSpecs: "WEBSITE & REGISTRATIONS", details: "They build and run the festival website, online registrations and live scoreboards.", actionText: "CONTACT" },
+            { name: "Logistics & Public Relations", tag: "OPERATIONS", timeOrSpecs: "STAY, TRAVEL & HOSPITALITY", details: "They take care of accommodation, travel help, stage setup and media for visiting students.", actionText: "CONTACT" }
         ]
     },
     {
         code: "SEC-05",
         title: "Schedule",
-        subtitle: "INC-005 // TEMPORAL MATRIX",
-        desc: "Three days of relentless innovation, hackathons, guest keynotes, and arena showdowns synchronized to the second across the campus.",
+        subtitle: "3-DAY SCHEDULE",
+        desc: "Three days of competitions, hackathons, guest talks and finals. See what happens on each day.",
         id: "hf_20260922_194350_28d92c80-de66-41cb-911e-b3b44aebe1f5",
         img: "/sphere/schedule.png",
-        threat: "CAT-2 // SYNCHRONIZED",
+        threat: "3 DAYS",
         tip: "Three days. One timeline.",
         blurb: "Day-by-day timings so you never miss a moment.",
         chips: ["DAY 01", "DAY 02", "DAY 03"],
         subs: [
-            { name: "Day 01 // The Incursion Begins", tag: "OPENING", timeOrSpecs: "09:00 - 22:00 IST   CEREMONY & HACK LAUNCH", details: "Grand inauguration, keynotes, Hackathon sprint kickoff, Junior Scientist preliminary reviews, and drone qualifiers.", actionText: "VIEW DAY 1 TIMELINE" },
-            { name: "Day 02 // Combat & Colloquium", tag: "MID-CYCLE", timeOrSpecs: "09:30 - 23:00 IST   ROBOWARS & PITCHES", details: "Heavyweight RoboWars tournament rounds, startup investor pitch sessions, technical paper symposium, and AI seminars.", actionText: "VIEW DAY 2 TIMELINE" },
-            { name: "Day 03 // Battleworld Convergence", tag: "FINALE", timeOrSpecs: "10:00 - 21:30 IST   FINALS & PRIZE CEREMONY", details: "RoboWars Grand Finals, Hackathon top 10 demos, celebrity keynote address, and ₹5,00,000+ total prize distribution.", actionText: "VIEW FINALE TIMELINE" }
+            { name: "Day 1: Opening Day", tag: "DAY 1", timeOrSpecs: "9:00 AM - 10:00 PM   OPENING & HACKATHON START", details: "Opening ceremony, guest talks, hackathon kick-off, Junior Scientist first round and drone qualifiers.", actionText: "VIEW DAY 1" },
+            { name: "Day 2: Competitions & Talks", tag: "DAY 2", timeOrSpecs: "9:30 AM - 11:00 PM   ROBOWARS & PITCHES", details: "RoboWars rounds, startup pitches, paper presentations and AI seminars.", actionText: "VIEW DAY 2" },
+            { name: "Day 3: Finals & Prizes", tag: "DAY 3", timeOrSpecs: "10:00 AM - 9:30 PM   FINALS & PRIZE CEREMONY", details: "RoboWars finals, demos from the top 10 hackathon teams, a celebrity talk and prizes worth over ₹5,00,000.", actionText: "VIEW DAY 3" }
         ]
     },
     {
         code: "SEC-06",
         title: "Gallery",
-        subtitle: "INC-006 // VISUAL ARCHIVES",
-        desc: "Declassified photographic archives and footage from previous editions of PRAGYA and live feeds from the current staging zones.",
+        subtitle: "PHOTOS & VIDEOS",
+        desc: "Photos and videos from past editions of PRAGYA.",
         id: "hf_20260922_194349_04e89718-4214-4aff-bac5-490462bbfe2f",
         img: "/sphere/gallery.png",
-        threat: "CAT-1 // INTEL",
+        threat: "PAST EDITIONS",
         tip: "Movements that define innovation",
         blurb: "Frames from past editions.",
-        chips: ["STILLS", "CANDID", "AERIAL"],
+        chips: ["ROBOWARS", "HACKATHON", "DRONES"],
         subs: [
-            { name: "Arena Combat Archives", tag: "STILLS", timeOrSpecs: "HIGH-SPEED TELEMETRY PHOTOGRAPHY", details: "Sparks, metal shards, and high-impact clashes captured at 1000 FPS inside the RoboWars arena.", actionText: "LAUNCH ARCHIVE" },
-            { name: "Hackathon Night Warfare", tag: "CANDID", timeOrSpecs: "03:00 AM COLD CODE SPRINTS", details: "Developers immersed in deep focus, glowing monitors, and architectural whiteboards during the 36-hour sprint.", actionText: "BROWSE REEL" },
-            { name: "Drone & Avionic Displays", tag: "AERIAL", timeOrSpecs: "LONG EXPOSURE LIGHT TRAILS", details: "Night FPV races leaving luminescent emerald ribbons across the central courtyard sky.", actionText: "VIEW PRINTS" }
+            { name: "RoboWars Photos", tag: "ROBOWARS", timeOrSpecs: "HIGH-SPEED PHOTOS", details: "Sparks, flying metal and big hits captured in the RoboWars arena.", actionText: "VIEW PHOTOS" },
+            { name: "Hackathon Nights", tag: "HACKATHON", timeOrSpecs: "BEHIND THE SCENES", details: "Teams coding through the night during the 36-hour hackathon.", actionText: "VIEW PHOTOS" },
+            { name: "Drone Shows", tag: "DRONES", timeOrSpecs: "NIGHT LIGHT TRAILS", details: "Night drone races leaving trails of light across the campus sky.", actionText: "VIEW PHOTOS" }
         ]
     },
     {
         code: "SEC-07",
         title: "eVenture",
-        subtitle: "INC-007 // STARTUP CATALYST",
-        desc: "The entrepreneurial epicenter connecting student startups, visionary founders, seed investors, and venture capitalists.",
+        subtitle: "STARTUPS & ENTREPRENEURSHIP",
+        desc: "Everything for student startups: pitch your idea to investors, learn from founders and find internships.",
         id: "hf_20260922_194417_2c031e22-2fad-4c81-a544-83cd6bba1c33",
         img: "/sphere/eventure.png",
-        threat: "CAT-3 // COMMERCIAL",
+        threat: "FOR STARTUPS",
         tip: "Pitch. Fund. Disrupt.",
         blurb: "Startup Expo, Lightning Pitch and the IPL Auction.",
-        chips: ["PITCH", "KEYNOTE", "RECRUIT"],
+        chips: ["PITCH", "TALKS", "JOBS"],
         subs: [
-            { name: "Elevator Pitch Arena", tag: "PITCH", timeOrSpecs: "3 MINUTES   ANGEL PANEL   25L SEED FUND", details: "Founders deliver rapid-fire pitches to an esteemed panel of VC partners and angel syndicate leads.", actionText: "SUBMIT DECK" },
-            { name: "Founder Masterclass", tag: "KEYNOTE", timeOrSpecs: "SCALING FROM 0 TO 100K MAU", details: "Uncensored fireside sessions with unicorn founders on product-market fit, enterprise sales, and resilience.", actionText: "RESERVE SEAT" },
-            { name: "Internship & Talent Expo", tag: "RECRUIT", timeOrSpecs: "50+ TECH STARTUPS HIRING", details: "Direct walk-in interviews and portfolio reviews for high-growth tech internships and early engineering roles.", actionText: "DROP RESUME" }
+            { name: "Elevator Pitch Arena", tag: "PITCH", timeOrSpecs: "3-MINUTE PITCH   INVESTOR PANEL   ₹25L SEED FUND", details: "Pitch your startup in 3 minutes to a panel of investors.", actionText: "REGISTER" },
+            { name: "Founder Masterclass", tag: "TALK", timeOrSpecs: "LEARN FROM STARTUP FOUNDERS", details: "Open talks with successful founders about building a product, finding customers and handling setbacks.", actionText: "RESERVE SEAT" },
+            { name: "Internship & Talent Expo", tag: "JOBS", timeOrSpecs: "50+ STARTUPS HIRING", details: "Walk-in interviews and resume reviews for internships and entry-level jobs at tech startups.", actionText: "SUBMIT RESUME" }
         ]
     },
     {
         code: "SEC-08",
         title: "FAQ",
-        subtitle: "INC-008 // INTEL & GUIDELINES",
-        desc: "Operational briefs, registration guidelines, accommodation protocols, and rules of engagement for all participants.",
+        subtitle: "HELP & GUIDELINES",
+        desc: "Answers to common questions about registration, eligibility, stay and rules.",
         id: "hf_20260922_194349_a39c3226-7848-4b15-b840-98ad8aec467b",
         img: "/sphere/faq.png",
-        threat: "CAT-1 // GUIDELINES",
+        threat: "HELP",
         tip: "Questions answered",
         blurb: "Accommodation, registration and common queries.",
-        chips: ["ELIGIBILITY", "HOSPITALITY", "POLICY"],
+        chips: ["ELIGIBILITY", "STAY & FOOD", "RULES"],
         subs: [
-            { name: "Who is eligible to participate?", tag: "ELIGIBILITY", timeOrSpecs: "UNDERGRADUATES & SCHOOL STUDENTS", details: "Students currently enrolled in any recognized school, diploma, undergraduate, or postgraduate program with valid institutional ID.", actionText: "VERIFY CREDENTIALS" },
-            { name: "Campus Accommodation & Meals", tag: "HOSPITALITY", timeOrSpecs: "SGGS RESIDENTIAL QUARTERS", details: "Separate residential facilities for male and female delegates available with pre-booking. Full meals provided throughout the festival.", actionText: "BOOK LODGING" },
-            { name: "Team Formation & Cross-College Rules", tag: "POLICY", timeOrSpecs: "INTER-COLLEGE TEAMS ALLOWED", details: "Hackathons and RoboWars allow cross-institutional squads. Maximum squad caps vary per event specification sheet.", actionText: "READ RULEBOOK" }
+            { name: "Who is eligible to participate?", tag: "ELIGIBILITY", timeOrSpecs: "SCHOOL, DIPLOMA & COLLEGE STUDENTS", details: "Any student currently studying in a recognised school, diploma, undergraduate or postgraduate course, with a valid student ID.", actionText: "READ MORE" },
+            { name: "Campus Accommodation & Meals", tag: "STAY & FOOD", timeOrSpecs: "HOSTELS ON CAMPUS", details: "Separate hostels for boys and girls are available if you book in advance. Meals are provided throughout the festival.", actionText: "BOOK STAY" },
+            { name: "Team Formation & Cross-College Rules", tag: "RULES", timeOrSpecs: "MIXED-COLLEGE TEAMS ALLOWED", details: "Hackathon and RoboWars teams can have members from different colleges. The maximum team size depends on the event.", actionText: "READ RULES" }
         ]
     },
     {
         code: "SEC-09",
         title: "Sponsors",
-        subtitle: "INC-009 // SYNDICATE ALLIES",
-        desc: "Industry leaders, cloud computing titans, and global hardware conglomerates fueling the PRAGYA 2027 ecosystem.",
+        subtitle: "OUR SPONSORS",
+        desc: "The companies and partners who support PRAGYAA 2027.",
         id: "hf_20260922_194417_555e4d90-f35f-4a1a-8c75-def1e8b71988",
         img: "/sphere/sponsor.png",
-        threat: "CAT-2 // ALLIED",
+        threat: "PARTNERS",
         tip: "Powered by visionaries",
         blurb: "Meet the five partners behind Pragya.",
-        chips: ["PLATINUM", "HARDWARE", "BROADCAST"],
+        chips: ["TITLE", "HARDWARE", "MEDIA"],
         subs: [
-            { name: "Title Syndicate Partners", tag: "PLATINUM", timeOrSpecs: "CHIEF PATRONS & CLOUD PARTNERS", details: "Leading tech firms providing compute credits, mentorship, hardware evaluation units, and cash bounties.", actionText: "BECOME A SPONSOR" },
-            { name: "Hardware & Robotics Sponsors", tag: "HARDWARE", timeOrSpecs: "TOOLS, MOTORS & COMPONENT RIGS", details: "Suppliers of ESCs, brushless motors, microcontrollers, and rapid prototyping 3D printers for participants.", actionText: "VIEW PARTNERS" },
-            { name: "Media & Outreach Networks", tag: "BROADCAST", timeOrSpecs: "NATIONAL TECH MEDIA COVERAGE", details: "Broadcasting tournament streams, founder interviews, and live event leaderboards to over 100,000 online viewers.", actionText: "MEDIA KIT" }
+            { name: "Title Sponsors", tag: "TITLE", timeOrSpecs: "MAIN SPONSORS & CLOUD PARTNERS", details: "Tech companies that provide cloud credits, mentoring, hardware and prize money.", actionText: "BECOME A SPONSOR" },
+            { name: "Hardware & Robotics Sponsors", tag: "HARDWARE", timeOrSpecs: "TOOLS, MOTORS & PARTS", details: "Partners who supply motors, controllers, electronics and 3D printers for participants.", actionText: "VIEW PARTNERS" },
+            { name: "Media Partners", tag: "MEDIA", timeOrSpecs: "TECH MEDIA COVERAGE", details: "Partners who stream the events, interviews and live scoreboards to over 1,00,000 viewers online.", actionText: "MEDIA KIT" }
         ]
     },
     {
         code: "SEC-10",
         title: "Guests",
-        subtitle: "INC-010 // KEYNOTE DIGNITARY",
-        desc: "Distinguished scientists, defense technologists, aerospace engineers, and visionaries addressing the convocation.",
+        subtitle: "GUEST SPEAKERS",
+        desc: "Scientists, engineers and industry experts who will give talks at PRAGYAA 2027.",
         id: "hf_20260922_194417_e525a243-03c8-454b-83b4-60f541baf70a",
         img: "/sphere/guests.png",
-        threat: "CAT-1 // DIGNITARY",
+        threat: "TALKS",
         tip: "Voices from beyond",
         blurb: "Speakers and special guests of Pragya 2027.",
-        chips: ["KEYNOTE", "TALK", "SYMPOSIUM"],
+        chips: ["KEYNOTE", "TALK", "SESSION"],
         subs: [
-            { name: "Chief Defense Technologist", tag: "KEYNOTE", timeOrSpecs: "DRDO / AEROSPACE DIRECTOR", details: "Keynote address on autonomous missile interception and quantum secure communications in contested airspaces.", actionText: "SET REMINDER" },
-            { name: "AI Research Fellow", tag: "TALK", timeOrSpecs: "FRONTIER NEURAL ARCHITECTURES", details: "Deep dive into sub-billion parameter reasoning models and neuromorphic silicon architectures.", actionText: "SEAT RESERVATION" },
-            { name: "Industrial Robotics Pioneer", tag: "SYMPOSIUM", timeOrSpecs: "AUTOMOTIVE MEGACONSORTIUM", details: "Masterclass on high-speed kinetic kinematics, servo feedback loops, and human-collaborative assembly lines.", actionText: "SESSION PASS" }
+            { name: "Defence Technology Expert", tag: "KEYNOTE", timeOrSpecs: "DRDO / AEROSPACE", details: "A keynote talk on drones, missile defence and secure communication.", actionText: "SET REMINDER" },
+            { name: "AI Researcher", tag: "TALK", timeOrSpecs: "ARTIFICIAL INTELLIGENCE", details: "A talk on the latest AI models and the chips that run them.", actionText: "RESERVE SEAT" },
+            { name: "Industrial Robotics Expert", tag: "SESSION", timeOrSpecs: "ROBOTICS & AUTOMATION", details: "A session on factory robots, motor control and robots that work alongside people.", actionText: "RESERVE SEAT" }
         ]
     },
     {
         code: "SEC-11",
         title: "Flagship Events",
-        subtitle: "INC-011 // PRIME DIRECTIVES",
-        desc: "The signature battlegrounds of PRAGYA 2027. Three premier experiences engineered to challenge intelligence, creativity, and the limits of emerging technology.",
+        subtitle: "MAIN EVENTS",
+        desc: "The three biggest events of PRAGYAA 2027: Inno Verse, Vision Edge and the AI Bootcamp. They test your ideas, creativity and technical skills.",
         id: "flagship-events",
         img: "/sphere/flagship.png",
-        threat: "CAT-5 // PRIORITY",
+        threat: "3 EVENTS",
         tip: "The main event. The ultimate challenge.",
-        blurb: "Innovers, Vision Edge and AI Bootcamp.",
+        blurb: "Inno Verse, Vision Edge and AI Bootcamp.",
         chips: ["INNOVATION", "VISION", "ARTIFICIAL INTELLIGENCE"],
-        subs: [
-            {
-                name: "Innovers",
-                tag: "INNOVATION",
-                timeOrSpecs: "FLAGSHIP EVENT // DETAILS TO BE ANNOUNCED",
-                details: "A premier platform for innovative ideas, technical excellence, and next-generation engineering solutions.",
-                actionText: "EXPLORE INNOVERS"
-            },
-            {
-                name: "Vision Edge",
-                tag: "VISION",
-                timeOrSpecs: "FLAGSHIP EVENT // DETAILS TO BE ANNOUNCED",
-                details: "An experience focused on forward-thinking ideas, emerging technologies, and the next frontier of innovation.",
-                actionText: "EXPLORE VISION EDGE"
-            },
+        subs: [...pickEvents('creative', ['Inno Verse', 'Vision Edge']).map((ev) => eventToSiteSub(ev, 'FLAGSHIP')),
+            // not in EventData.jsx yet: kept as it was
             {
                 name: "AI Bootcamp",
                 tag: "ARTIFICIAL INTELLIGENCE",
@@ -225,253 +217,80 @@ export const ITEMS = [
     {
         code: "SEC-12",
         title: "Departmental Events",
-        subtitle: "INC-012 // DEPARTMENTAL OPERATIONS",
-        desc: "Every department opens its own competitive zone, bringing specialized challenges, technical showcases, and creative engineering experiences to the PRAGYA arena.",
+        subtitle: "DEPARTMENT EVENTS",
+        desc: "Each department runs its own competitions and technical challenges. Pick one to see the details.",
         id: "departmental-events",
         img: "/sphere/departmentalevents.png",
-        threat: "CAT-4 // MULTI-SECTOR",
-        tip: "Ten events. Multiple disciplines. One arena.",
+        threat: "17 EVENTS",
+        tip: "Seventeen events. Every department.",
         blurb: "Explore competitions organized by the different departments.",
         chips: ["TECHNICAL", "ENGINEERING", "DEPARTMENTAL"],
-        subs: [
-            {
-                name: "Chemtrek",
-                tag: "CHEMICAL",
-                timeOrSpecs: "DEPARTMENTAL EVENT // DETAILS TBA",
-                details: "Explore chemical engineering challenges, scientific experimentation, and problem-solving.",
-                actionText: "EXPLORE CHEMTREK"
-            },
-            {
-                name: "Mechaverse",
-                tag: "MECHANICAL",
-                timeOrSpecs: "DEPARTMENTAL EVENT // DETAILS TBA",
-                details: "Enter a mechanical engineering zone built around design, mechanisms, and engineering challenges.",
-                actionText: "EXPLORE MECHAVERSE"
-            },
-            {
-                name: "Pesa",
-                tag: "DEPARTMENTAL",
-                timeOrSpecs: "DEPARTMENTAL EVENT // DETAILS TBA",
-                details: "Discover the competitions and activities organized under Pesa.",
-                actionText: "EXPLORE PESA"
-            },
-            {
-                name: "Tessa Texplorer",
-                tag: "TEXTILE",
-                timeOrSpecs: "DEPARTMENTAL EVENT // DETAILS TBA",
-                details: "Discover textile-focused innovation, exploration, and creative technical challenges.",
-                actionText: "EXPLORE TESSA"
-            },
-            {
-                name: "Sessa",
-                tag: "DEPARTMENTAL",
-                timeOrSpecs: "DEPARTMENTAL EVENT // DETAILS TBA",
-                details: "Explore Sessa's featured activities, competitions, and departmental experiences.",
-                actionText: "EXPLORE SESSA"
-            },
-            {
-                name: "Senfest",
-                tag: "DEPARTMENTAL",
-                timeOrSpecs: "DEPARTMENTAL EVENT // DETAILS TBA",
-                details: "Participate in an engaging mix of departmental activities and competitive experiences.",
-                actionText: "EXPLORE SENFEST"
-            },
-            {
-                name: "Essa",
-                tag: "DEPARTMENTAL",
-                timeOrSpecs: "DEPARTMENTAL EVENT // DETAILS TBA",
-                details: "Discover the activities, challenges, and experiences presented by Essa.",
-                actionText: "EXPLORE ESSA"
-            },
-            {
-                name: "Extrospark",
-                tag: "INNOVATION",
-                timeOrSpecs: "DEPARTMENTAL EVENT // DETAILS TBA",
-                details: "Spark new ideas through interactive challenges and innovative departmental experiences.",
-                actionText: "EXPLORE EXTROSPARK"
-            },
-            {
-                name: "Itza",
-                tag: "DEPARTMENTAL",
-                timeOrSpecs: "DEPARTMENTAL EVENT // DETAILS TBA",
-                details: "Enter Itza's event zone to discover its featured activities and competitions.",
-                actionText: "EXPLORE ITZA"
-            },
-            {
-                name: "Hackit",
-                tag: "HACKATHON",
-                timeOrSpecs: "CODE // CREATE // COMPETE",
-                details: "Put your programming, logical reasoning, and rapid prototyping skills to the test in a competitive technical environment.",
-                actionText: "ENTER HACKIT"
-            }
-        ]
+        subs: pickEvents('Departmental').map((ev) => eventToSiteSub(ev, 'DEPARTMENTAL'))
     },
     {
         code: "SEC-13",
         title: "Creative Events",
-        subtitle: "INC-013 // CREATIVE PROTOCOLS",
-        desc: "A creative sector where imagination meets expression. Discover artistic challenges, interactive experiences, and unconventional ideas beyond traditional engineering.",
+        subtitle: "FUN & CREATIVE EVENTS",
+        desc: "Events for everyone: a coding challenge, a campus treasure hunt, a chess tournament and the PRAGYAA Movie Night.",
         id: "creative-events",
         img: "/sphere/creativeEvent.png",
-        threat: "CAT-3 // CREATIVE",
+        threat: "4 EVENTS",
         tip: "Think differently. Create boldly.",
-        blurb: "Math, E-Magic, FAR, Auth 6.0, Pragya Movie Night and more.",
-        chips: ["CREATIVITY", "ART", "ENTERTAINMENT"],
-        subs: [
-            {
-                name: "Math",
-                tag: "LOGIC",
-                timeOrSpecs: "CREATIVE EVENT // DETAILS TBA",
-                details: "Challenge your mathematical thinking, logical reasoning, and problem-solving abilities.",
-                actionText: "EXPLORE MATH"
-            },
-            {
-                name: "E-Magic",
-                tag: "ELECTRONICS",
-                timeOrSpecs: "CREATIVE EVENT // DETAILS TBA",
-                details: "Discover an engaging experience blending creativity, technology, and interactive challenges.",
-                actionText: "EXPLORE E-MAGIC"
-            },
-            {
-                name: "FAR",
-                tag: "CREATIVE",
-                timeOrSpecs: "CREATIVE EVENT // DETAILS TBA",
-                details: "Explore the activities and creative challenges featured under FAR.",
-                actionText: "EXPLORE FAR"
-            },
-            {
-                name: "Auth 6.0",
-                tag: "INNOVATION",
-                timeOrSpecs: "CREATIVE EVENT // DETAILS TBA",
-                details: "Discover Auth 6.0, a platform for creative participation and engaging festival experiences.",
-                actionText: "EXPLORE AUTH 6.0"
-            },
-            {
-                name: "Pragya Movie Night",
-                tag: "ENTERTAINMENT",
-                timeOrSpecs: "CAMPUS SCREENING // TIMINGS TBA",
-                details: "Take a break from the competition and enjoy a shared movie-night experience with the PRAGYA community.",
-                actionText: "VIEW MOVIE NIGHT"
-            }
-        ]
+        blurb: "HACKIT, FarOath 6.0, CheckMate and the PRAGYAA Movie Night.",
+        chips: ["CODING", "TREASURE HUNT", "CHESS"],
+        subs: pickEvents('creative', ['HACKIT', 'FarOath6.0', 'CheckMate', 'PRAGYAA Movie Night']).map((ev) => eventToSiteSub(ev, 'CREATIVE'))
     },
     {
         code: "SEC-14",
         title: "Startup Expo",
-        subtitle: "INC-014 // STARTUP ECOSYSTEM",
-        desc: "A showcase of emerging ventures, ambitious founders, innovative products, and student-led businesses connecting ideas with real-world opportunities.",
+        subtitle: "STARTUP EXHIBITION",
+        desc: "See student startups and their products, meet the founders and connect with them.",
         id: "startup-expo",
-        threat: "CAT-4 // VENTURE",
+        threat: "EXHIBITION",
         tip: "Ideas become ventures here.",
         blurb: "Discover startups, products, founders and emerging innovations.",
         chips: ["STARTUPS", "INNOVATION", "NETWORKING"],
-        subs: [
-            {
-                name: "Startup Showcase",
-                tag: "EXHIBITION",
-                timeOrSpecs: "STARTUP EXHIBITION // DETAILS TBA",
-                details: "Explore startup booths showcasing products, prototypes, business ideas, and emerging technologies.",
-                actionText: "EXPLORE STARTUPS"
-            },
-            {
-                name: "Founder Connect",
-                tag: "NETWORKING",
-                timeOrSpecs: "FOUNDER INTERACTIONS // DETAILS TBA",
-                details: "Connect with founders, exchange ideas, and discover the journeys behind emerging ventures.",
-                actionText: "MEET THE FOUNDERS"
-            },
-            {
-                name: "Innovation Showcase",
-                tag: "PRODUCTS",
-                timeOrSpecs: "LIVE DEMONSTRATIONS // DETAILS TBA",
-                details: "Experience product demonstrations, prototypes, and innovative solutions designed to solve real-world problems.",
-                actionText: "VIEW INNOVATIONS"
-            }
-        ]
+        subs: pickEvents('creative', ['E-Venture- Startup Expo']).map((ev) => eventToSiteSub(ev, 'E-VENTURE'))
     },
     {
         code: "SEC-15",
         title: "Lightning Pitch",
-        subtitle: "INC-015 // RAPID-FIRE VENTURES",
-        desc: "A high-energy pitching arena where founders transform bold ideas into compelling opportunities through concise presentations and sharp thinking.",
+        subtitle: "STARTUP PITCH CONTEST",
+        desc: "Pitch your startup idea in a short presentation and impress the judges.",
         id: "lightning-pitch",
         img: "/sphere/lightningPitch.png",
-        threat: "CAT-4 // HIGH VELOCITY",
+        threat: "PITCH CONTEST",
         tip: "One idea. One pitch. Make it count.",
         blurb: "Present your idea, impress the panel and stand out.",
         chips: ["PITCHING", "STARTUPS", "INVESTORS"],
-        subs: [
-            {
-                name: "Pitch Arena",
-                tag: "PRESENTATION",
-                timeOrSpecs: "PITCH FORMAT // DURATION TBA",
-                details: "Present your startup concept, explain the problem you solve, and communicate your proposed solution in a concise pitch.",
-                actionText: "ENTER PITCH ARENA"
-            },
-            {
-                name: "Jury Evaluation",
-                tag: "EVALUATION",
-                timeOrSpecs: "JUDGING CRITERIA // DETAILS TBA",
-                details: "Ideas are evaluated on clarity, originality, feasibility, market potential, and presentation.",
-                actionText: "VIEW EVALUATION"
-            },
-            {
-                name: "Pitch Finale",
-                tag: "FINALE",
-                timeOrSpecs: "FINAL ROUND // DETAILS TBA",
-                details: "Finalists present their ideas and compete for recognition in the Lightning Pitch arena.",
-                actionText: "EXPLORE THE FINALE"
-            }
-        ]
+        subs: pickEvents('creative', ['E-Venture']).map((ev) => eventToSiteSub(ev, 'E-VENTURE'))
     },
     {
         code: "SEC-16",
         title: "IPL Auction",
-        subtitle: "INC-016 // CRICKET WAR ROOM",
-        desc: "Enter the ultimate cricket strategy arena. Build your dream squad, evaluate player value, manage your virtual purse, and outsmart competing bidders in the IPL auction experience.",
+        subtitle: "CRICKET AUCTION GAME",
+        desc: "A cricket strategy game: bid for players with a fixed budget and build the best possible IPL team.",
         id: "ipl-auction",
-        threat: "CAT-4 // STRATEGIC",
+        threat: "TEAM GAME",
         tip: "Bid smart. Build your team. Own the auction.",
         blurb: "Strategy, cricket knowledge, bidding wars and team building.",
         chips: ["CRICKET", "AUCTION", "STRATEGY"],
-        subs: [
-            {
-                name: "Team Registration",
-                tag: "REGISTRATION",
-                timeOrSpecs: "TEAM ENTRY // DETAILS TBA",
-                details: "Register to participate in the IPL auction simulation and prepare your strategy before bidding begins.",
-                actionText: "REGISTER TEAM"
-            },
-            {
-                name: "Player Auction",
-                tag: "LIVE BIDDING",
-                timeOrSpecs: "AUCTION FORMAT // DETAILS TBA",
-                details: "Compete with other participants to acquire players while managing your available budget and building a balanced squad.",
-                actionText: "ENTER AUCTION"
-            },
-            {
-                name: "Squad Evaluation",
-                tag: "STRATEGY",
-                timeOrSpecs: "TEAM COMPOSITION // RULES TBA",
-                details: "Evaluate your final squad based on the competition's rules, budget constraints, and team-building strategy.",
-                actionText: "VIEW SQUAD"
-            }
-        ]
+        subs: pickEvents('creative', ['E-Venture- IPL Auction']).map((ev) => eventToSiteSub(ev, 'E-VENTURE'))
     }
 ];
 
 // Navigation buttons ONLY — independent of sphere cards
 const NAV_ITEMS = [
-    { code: "SEC-01", title: "Junior Scientist", badge: "INNOVATION EXPO",      desc: "Robo-Junior • Quantum Sparks • Gliders", cardIdx: 0 },
-    { code: "SEC-02", title: "About",            badge: "SYMPOSIUM CODEX",      desc: "40+ Yrs Legacy • SGGSIE&T Nanded",      cardIdx: 1 },
-    { code: "SEC-03", title: "Events",           badge: "WARFARE & ARENAS",     desc: "RoboWars • 36h Hack • Drone FPV",       cardIdx: 2 },
-    { code: "SEC-04", title: "Team",             badge: "CORE DIRECTORATE",     desc: "Convenors • Tech Leads • Operations",   cardIdx: 3 },
-    { code: "SEC-05", title: "Schedule",         badge: "TEMPORAL MATRIX",     desc: "Day 01–03 Keynotes & Final Battles",   cardIdx: 4 },
-    { code: "SEC-06", title: "Gallery",          badge: "VISUAL ARCHIVES",      desc: "Arena Action • Stills • Aerial Trails", cardIdx: 5 },
-    { code: "SEC-07", title: "eVenture",         badge: "STARTUP CATALYST",     desc: "Pitch Arena • ₹25L Seed • IPL Auction", cardIdx: 6 },
-    { code: "SEC-08", title: "FAQ",              badge: "INTEL & GUIDELINES",   desc: "Eligibility • Lodging • Rulebooks",   cardIdx: 7 },
-    { code: "SEC-09", title: "Sponsors",         badge: "SYNDICATE ALLIES",     desc: "Title Partners • Hardware • Cloud",     cardIdx: 8 },
-    { code: "SEC-10", title: "Guests",           badge: "KEYNOTE DIGNITARIES",  desc: "DRDO Technologists • AI Leaders",    cardIdx: 9 }
+    { code: "SEC-01", title: "Junior Scientist", badge: "SCHOOL SCIENCE EXPO",  desc: "Robo-Junior • Quantum Sparks • Gliders", cardIdx: 0 },
+    { code: "SEC-02", title: "About",            badge: "ABOUT THE FESTIVAL",   desc: "40+ Yrs Legacy • SGGSIE&T Nanded",      cardIdx: 1 },
+    { code: "SEC-03", title: "Events",           badge: "COMPETITIONS",         desc: "RoboWars • 36h Hack • Drone FPV",       cardIdx: 2 },
+    { code: "SEC-04", title: "Team",             badge: "ORGANISING TEAM",      desc: "Convenors • Tech Leads • Operations",   cardIdx: 3 },
+    { code: "SEC-05", title: "Schedule",         badge: "3-DAY SCHEDULE",       desc: "Day 1–3 Talks, Events & Finals",   cardIdx: 4 },
+    { code: "SEC-06", title: "Gallery",          badge: "PHOTOS & VIDEOS",      desc: "RoboWars • Hackathon • Drones", cardIdx: 5 },
+    { code: "SEC-07", title: "eVenture",         badge: "STARTUPS",             desc: "Pitch Arena • ₹25L Seed • IPL Auction", cardIdx: 6 },
+    { code: "SEC-08", title: "FAQ",              badge: "HELP & GUIDELINES",    desc: "Eligibility • Stay • Rules",   cardIdx: 7 },
+    { code: "SEC-09", title: "Sponsors",         badge: "OUR SPONSORS",         desc: "Title Partners • Hardware • Cloud",     cardIdx: 8 },
+    { code: "SEC-10", title: "Guests",           badge: "GUEST SPEAKERS",       desc: "DRDO Experts • AI Leaders",    cardIdx: 9 }
 ];
 
 export function initDoomsdayPortal() {
@@ -1558,7 +1377,7 @@ function createSecButton(item, idx) {
             btn.classList.toggle('active', idx === subIdx);
         });
         if (litDetailTag)
-            litDetailTag.textContent = sub.tag || 'ACTIVE';
+            litDetailTag.textContent = sub.tag || 'DETAILS';
         if (litDetailName)
             litDetailName.textContent = sub.name;
         if (litDetailSpecsText)
@@ -1588,7 +1407,7 @@ function createSecButton(item, idx) {
             }
             const prev = litActionBtnText ? litActionBtnText.textContent : '';
             if (litActionBtnText)
-                litActionBtnText.textContent = 'ACCESS GRANTED // TRANSMISSION SENT';
+                litActionBtnText.textContent = 'MORE DETAILS COMING SOON';
             litActionBtn.style.background = 'var(--white)';
             litActionBtn.style.color = 'var(--black)';
             litActionBtn.style.borderColor = 'var(--emerald)';
@@ -1607,14 +1426,25 @@ function createSecButton(item, idx) {
         if (!item)
             return;
         // Sections that have their own page instead of the popup
-        const OWN_PAGE = { 'Team': '/team.html', 'Junior Scientist': '/junior-scientist.html' };
+        // (Events goes straight to the full Events page; its old Department/Institute
+        // dropdown is no longer shown)
+        // eVenture and its three events open the eVenture page (scrolled to the event's card)
+        const OWN_PAGE = {
+            'Team': '/team.html',
+            'Junior Scientist': '/junior-scientist.html',
+            'Events': '/events.html',
+            'Schedule': '/schedule.html',
+            'Sponsors': '/sponsors.html',
+            'FAQ': '/faq.html',
+            'Guests': '/guests.html',
+            'About': '/about.html',
+            'eVenture': '/eventure.html',
+            'Startup Expo': '/eventure.html#startup-expo',
+            'Lightning Pitch': '/eventure.html#lightning-pitch',
+            'IPL Auction': '/eventure.html#ipl-auction',
+        };
         if (OWN_PAGE[item.title]) {
             window.location.href = OWN_PAGE[item.title];
-            return;
-        }
-        // "Events" opens a small dropdown: Department Level / Institute Level
-        if (item.title === 'Events' && !opts.level) {
-            toggleEventLevels(sourceElem || getCard(idx)?.dom || null);
             return;
         }
         // dossier.js reads this to show the chosen level's events as tabs
@@ -1631,15 +1461,15 @@ function createSecButton(item, idx) {
         if (litHeroSub)
             litHeroSub.textContent = item.subtitle;
         if (litHeroSubCodename)
-            litHeroSubCodename.textContent = (item.subtitle || '').split('// ')[1] || 'VECTOR';
+            litHeroSubCodename.textContent = item.subtitle || item.title;
         if (litHeroTitle)
             litHeroTitle.textContent = item.title;
         if (litHeroThreat)
-            litHeroThreat.textContent = `INCURSION // ${item.threat || 'CONFIRMED'}`;
+            litHeroThreat.textContent = item.threat || '';
         if (litMasterDesc)
             litMasterDesc.textContent = item.desc;
         if (litMasterTag)
-            litMasterTag.textContent = item.threat || 'CLASSIFIED';
+            litMasterTag.textContent = item.threat || '';
         if (litSubList) {
             litSubList.innerHTML = '';
             if (item.subs && item.subs.length) {
@@ -1721,10 +1551,17 @@ function createSecButton(item, idx) {
           <button type="button" class="ev-flyout-item" role="menuitem" data-level="${key}">
             <span>${EVENT_LEVELS[key].label}</span>
             <small>${EVENT_LEVELS[key].hint}</small>
-          </button>`).join('');
+          </button>`).join('') + `
+          <a class="ev-flyout-item ev-flyout-item--all" role="menuitem" href="${ALL_EVENTS_LINK.href}">
+            <span>${ALL_EVENTS_LINK.label}</span>
+            <small>${ALL_EVENTS_LINK.hint}</small>
+          </a>`;
         el.addEventListener('click', (e) => {
             const btn = e.target.closest('.ev-flyout-item');
             if (!btn)
+                return;
+            // "All Events" is a plain link to events.html: let the browser follow it
+            if (btn.tagName === 'A')
                 return;
             const level = btn.dataset.level;
             closeEventFlyout(false);

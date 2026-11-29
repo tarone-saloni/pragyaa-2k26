@@ -25,7 +25,7 @@ function Countdown({ style }) {
   }, [t.done]);
 
   if (t.done) {
-    return <p className="hero-countdown is-live" style={style}>Incursion Live</p>;
+    return <p className="hero-countdown is-live" style={style}>PRAGYAA 2027 is Live</p>;
   }
 
   return (

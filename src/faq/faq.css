@@ -1,0 +1,230 @@
+/* ==========================================================================
+   FAQ PAGE (faq.html). Shell (background, top bar, title, divider) from
+   src/team/team.css; the decrypt-pending class from src/events/events.css.
+   ========================================================================== */
+
+.fq-page {
+  --fq-neon: #00ff88;
+  --fq-steel: #8a99a8;
+  --fq-line: rgba(196, 224, 238, 0.16);
+  max-width: 920px;
+  padding-bottom: clamp(48px, 8vh, 96px);
+}
+
+.fq-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.6vw, 18px);
+}
+.fq-page .tm-title {
+  font-size: clamp(26px, 4.6vw, 56px);
+  text-align: center;
+}
+.fq-title-icon svg {
+  display: block;
+  width: clamp(30px, 4vw, 48px);
+  height: clamp(30px, 4vw, 48px);
+  fill: none;
+  stroke: var(--fq-neon);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 10px rgba(0, 255, 136, 0.5));
+}
+
+.fq-intro {
+  max-width: 620px;
+  margin: clamp(12px, 2vh, 20px) auto 0;
+  color: #c3ccd6;
+  font: 500 clamp(12px, 1.2vw, 15px)/1.6 'JetBrains Mono', monospace;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+/* ---------- accordion ---------- */
+.fq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: clamp(36px, 6vh, 64px);
+}
+
+.fq-item {
+  border: 1px solid var(--fq-line);
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 40%),
+    rgba(10, 14, 18, 0.8);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.fq-item:hover,
+.fq-item.is-open {
+  border-color: rgba(0, 255, 136, 0.45);
+}
+.fq-item.is-open {
+  box-shadow: 0 0 22px rgba(0, 255, 136, 0.1);
+}
+
+.fq-q-wrap {
+  margin: 0;
+}
+.fq-q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: clamp(16px, 2.2vw, 22px) clamp(16px, 2.6vw, 28px);
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 600 clamp(13px, 1.3vw, 16px)/1.45 'JetBrains Mono', monospace;
+  text-align: left;
+  cursor: pointer;
+}
+.fq-q:hover .fq-q-text,
+.fq-q:focus-visible .fq-q-text {
+  color: var(--fq-neon);
+}
+.fq-q:focus-visible {
+  outline: 2px solid var(--fq-neon);
+  outline-offset: -2px;
+  border-radius: 14px;
+}
+.fq-q svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--fq-neon);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.3s ease;
+}
+.fq-item.is-open .fq-q svg {
+  transform: rotate(180deg);
+}
+
+/* height animates via grid rows, so long answers are never cut off */
+.fq-a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s ease;
+}
+.fq-item.is-open .fq-a {
+  grid-template-rows: 1fr;
+}
+.fq-a-inner {
+  overflow: hidden;
+  padding: 0 clamp(16px, 2.6vw, 28px);
+}
+.fq-item.is-open .fq-a-inner {
+  padding-bottom: clamp(16px, 2.2vw, 22px);
+}
+.fq-a-inner p {
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(0, 255, 136, 0.18);
+  color: #c3ccd6;
+  font: 400 clamp(13px, 1.2vw, 15px)/1.75 'JetBrains Mono', monospace;
+}
+.fq-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--fq-neon);
+  font: 600 13px/1.4 'JetBrains Mono', monospace;
+  text-decoration: none;
+}
+.fq-link:hover,
+.fq-link:focus-visible {
+  text-decoration: underline;
+}
+
+/* ---------- contact ---------- */
+.fq-contact {
+  padding: clamp(24px, 4vw, 40px);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 0%, rgba(0, 255, 136, 0.08), transparent 70%),
+    rgba(10, 14, 18, 0.82);
+  text-align: center;
+}
+.fq-contact h2 {
+  margin: 0 0 10px;
+  font: 800 clamp(20px, 2.6vw, 30px)/1.2 'Orbitron', sans-serif;
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+.fq-contact p {
+  margin: 0 0 22px;
+  color: #c3ccd6;
+  font: 400 14px/1.6 'JetBrains Mono', monospace;
+}
+.fq-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.fq-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 26px;
+  border: 1px solid rgba(0, 255, 136, 0.45);
+  border-radius: 999px;
+  background: rgba(10, 14, 18, 0.85);
+  color: #fff;
+  font: 700 13px/1 'JetBrains Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.fq-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fq-btn:hover,
+.fq-btn:focus-visible {
+  border-color: var(--fq-neon);
+  color: var(--fq-neon);
+  outline: none;
+}
+.fq-btn--primary {
+  background: var(--fq-neon);
+  border-color: var(--fq-neon);
+  color: #021a0e;
+  box-shadow: 0 0 16px rgba(0, 255, 136, 0.3);
+}
+.fq-btn--primary:hover,
+.fq-btn--primary:focus-visible {
+  background: #fff;
+  border-color: #fff;
+  color: #021a0e;
+}
+
+@media (max-width: 640px) {
+  .fq-title-row {
+    flex-direction: column;
+  }
+  .fq-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fq-a,
+  .fq-q svg,
+  .fq-item { transition: none; }
+}

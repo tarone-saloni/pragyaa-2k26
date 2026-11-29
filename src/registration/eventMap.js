@@ -19,9 +19,10 @@ const SLUG_TO_NAMES = {
   'aero-glider-design-challenge': ['Aero-Glider Design Challenge'],
 
   // Events (SEC-03)
-  'robowars-heavyweight': ['RoboWars // Heavyweight', 'RoboWars // Heavyweight 60KG'],
-  'incursion-hackathon-36h': ['Incursion Hackathon 36H'],
-  'code-blitz-algo-wars': ['Code Blitz // Algo Wars'],
+  // display names were simplified; the backend slugs stay the same
+  'robowars-heavyweight': ['RoboWars (60 kg)', 'RoboWars // Heavyweight', 'RoboWars // Heavyweight 60KG'],
+  'incursion-hackathon-36h': ['36-Hour Hackathon', 'Incursion Hackathon 36H'],
+  'code-blitz-algo-wars': ['Code Blitz (Coding Contest)', 'Code Blitz // Algo Wars'],
   'drone-racing-league': ['Drone Racing League'],
   
   // E-Venture / Venture Catalyst (SEC-07)
@@ -96,8 +97,17 @@ export function openRegistration(slug) {
  */
 export function handleRegisterClick(btn) {
   const slug = btn && btn.dataset ? btn.dataset.regSlug : '';
-  if (!slug) return false;
-  if (!openRegistration(slug)) {
+  const url = btn && btn.dataset ? btn.dataset.regUrl : '';
+  if (!slug && !url) return false;
+  let opened = false;
+  if (url) {
+    // an event with its own registration link (EventData.jsx registerLink)
+    const w = window.open(url, '_blank');
+    if (w) { try { w.opener = null; } catch (e) { /* cross-origin guard */ } opened = true; }
+  } else {
+    opened = openRegistration(slug);
+  }
+  if (!opened) {
     const textEl = document.getElementById('litActionBtnText');
     if (textEl && !btn.dataset.popupWarn) {
       btn.dataset.popupWarn = '1';
@@ -110,17 +120,20 @@ export function handleRegisterClick(btn) {
   return true;
 }
 
-/** Applies (or clears) the registration target on the action button for the active event. */
-export function applyRegistrationTarget(subName) {
+/**
+ * Applies (or clears) the registration target on the action button for the active event.
+ * Events from src/events/EventData.jsx pass their own slug (or a full registration URL);
+ * older entries are looked up by their displayed name.
+ */
+export function applyRegistrationTarget(subName, slugOverride = '', urlOverride = '') {
   const btn = document.getElementById('litActionBtn');
   if (!btn) return null;
-  const slug = slugForName(subName);
-  if (slug) {
-    btn.dataset.regSlug = slug;
+  const slug = urlOverride ? '' : (slugOverride || slugForName(subName));
+  if (slug) btn.dataset.regSlug = slug; else delete btn.dataset.regSlug;
+  if (urlOverride) btn.dataset.regUrl = urlOverride; else delete btn.dataset.regUrl;
+  if (slug || urlOverride) {
     const textEl = document.getElementById('litActionBtnText');
     if (textEl) textEl.textContent = REGISTER_LABEL;
-  } else {
-    delete btn.dataset.regSlug;
   }
-  return slug;
+  return slug || urlOverride || null;
 }
