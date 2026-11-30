@@ -246,6 +246,8 @@ export const ITEMS = [
         subtitle: "STARTUP EXHIBITION",
         desc: "See student startups and their products, meet the founders and connect with them.",
         id: "startup-expo",
+        // no own card image yet: use the eVenture artwork (replace with /sphere/<file>.png when ready)
+        img: "/sphere/eventure.png",
         threat: "EXHIBITION",
         tip: "Ideas become ventures here.",
         blurb: "Discover startups, products, founders and emerging innovations.",
@@ -271,6 +273,8 @@ export const ITEMS = [
         subtitle: "CRICKET AUCTION GAME",
         desc: "A cricket strategy game: bid for players with a fixed budget and build the best possible IPL team.",
         id: "ipl-auction",
+        // no own card image yet: use the eVenture artwork (replace with /sphere/<file>.png when ready)
+        img: "/sphere/eventure.png",
         threat: "TEAM GAME",
         tip: "Bid smart. Build your team. Own the auction.",
         blurb: "Strategy, cricket knowledge, bidding wars and team building.",

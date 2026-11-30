@@ -99,32 +99,7 @@ function PhotoStrip() {
   );
 }
 
-function IndexMenu({ open, onClose }) {
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-
-  return (
-    <div className={`js-index${open ? ' is-open' : ''}`} aria-hidden={!open}>
-      <button type="button" className="js-index-scrim" aria-label="Close menu" tabIndex={open ? 0 : -1} onClick={onClose} />
-      <nav className="js-index-panel" aria-label="Site index">
-        <button type="button" className="js-index-close" onClick={onClose} tabIndex={open ? 0 : -1}>
-          Close <span aria-hidden="true">×</span>
-        </button>
-        <a href="/" tabIndex={open ? 0 : -1}><b>01</b>Home</a>
-        <a href="/junior-scientist.html" aria-current="page" tabIndex={open ? 0 : -1}><b>02</b>Junior Scientist</a>
-        <a href="/team.html" tabIndex={open ? 0 : -1}><b>03</b>Core Team</a>
-      </nav>
-    </div>
-  );
-}
-
 export default function JuniorPage() {
-  const [menuOpen, setMenuOpen] = useState(false);
-
   return (
     <>
       {/* Floating background doodles */}
@@ -145,20 +120,15 @@ export default function JuniorPage() {
 
       <header className="js-topbar">
         <a className="js-back" href="/">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" /></svg>
-          Back
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h5v-6h3v6h5V10" /></svg>
+          Home
         </a>
         <a className="js-logo" href="/" aria-label="PRAGYAA 2027 home">
           <small>SGGS IE&amp;T Nanded presents</small>
           <strong>PRAGYAA<span>&rsquo;27</span></strong>
         </a>
-        <button type="button" className="js-index-btn" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
-          Index
-          <span className="js-index-lines" aria-hidden="true"><i /><i /></span>
-        </button>
+        <span className="js-topbar-spacer" aria-hidden="true" />
       </header>
-
-      <IndexMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
 
       <main>
         <section className="js-hero">
