@@ -1,5 +1,6 @@
 import { memo } from 'react';
-import ScreenFrame from './ScreenFrame';
+// HUD screen frame removed from the page; component kept in ./ScreenFrame.jsx
+// import ScreenFrame from './ScreenFrame';
 
 function Stage() {
   return (
@@ -20,8 +21,7 @@ function Stage() {
       <div className="stage-grain"></div>
     </div>
 
-    {/* HUD screen frame: above the background art, below every button and the countdown */}
-    <ScreenFrame />
+    {/* HUD screen frame (border around the page) removed. To restore, re-enable the import above and add: <ScreenFrame /> */}
 
     
     <div id="doomHand" className="doom-hand-layer" aria-hidden="true">
